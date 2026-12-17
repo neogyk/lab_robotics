@@ -1,0 +1,121 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 2: SAED pattern of the Au specimen for phase, d-spacing and orientation'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: 'Record a selected-area electron diffraction pattern from the loaded Au nanoparticle specimen on the
+  200 kV TEMTWIN, without saturating the CCD or over-dosing the specimen. The pattern must show rings (polycrystalline)
+  or a spot pattern (single crystal / zone axis). Read the camera length and the relative ring or spot radii so
+  the operator can index it: Au fcc ratios are 1 : 1.155 : 1.633 : 1.915 for {111}, {200}, {220}, {311}, with d111
+  = 0.235 nm. Verification: the diffraction pattern is visible on the live camera image with no saturation or CCD
+  BURN alert, and the closing Session report shows CCD burn 0 and Vacuum OK.'
+constraints:
+- Ignore the loaded Lab 03 tracker goals (Scherzer focus, spread for coherence); do not try to satisfy them.
+- Do not change FOCUS, STAGE, TILT, the objective aperture or STIG during this protocol.
+- 'Never switch to DIFF while the beam is converged or the exposure is long: spread INTENSITY and shorten EXPOSURE
+  first, because the central beam is very bright in diffraction.'
+- If 'Camera saturated' or 'CCD BURN' appears at any time, immediately lower INTENSITY (spread) and/or EXPOSURE
+  before doing anything else.
+steps:
+- id: t2_setup_ui
+  title: Bring up the operator UI
+  instruction: Press F7 to open the Control panel. Press F8 to open the Control PC and camera window. Click the
+    "Instrument controls" line in the PC window to expand the TEMTWIN Control readouts. If one window hides another,
+    move or toggle it so that both the knob rows and the readout block are visible.
+  success: The Control panel (F7) window lists knob rows with -/+ buttons, and the TEMTWIN Control screen shows
+    the readout block (Magnification, Defocus, Intensity (C2), Acquisition, Beam current, Dose rate).
+  hold_s: 0.0
+  max_actions: 10
+  verify: true
+  critical: true
+- id: t2_survey
+  title: Record the starting state and view the specimen
+  instruction: 'Read and record from TEMTWIN Control: Magnification, Defocus, Intensity (C2), Acquisition/exposure
+    time, Beam current, Dose rate and Peak dose. Then click "Instrument controls" to collapse it so the live camera
+    image and FFT are shown. Describe the field of view: are Au particles (dark, faceted regions) visible, and is
+    there a suitable area roughly centred in the image?'
+  success: The PC window shows the live camera image and its FFT, and the operator's recorded readouts and specimen
+    description match the screen.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+- id: t2_protect_ccd
+  title: Shorten exposure and spread the beam before diffraction
+  instruction: Expand "Instrument controls" again if needed. In the Control panel, scroll down to the EXPOSURE [E]
+    row and press "-" once to learn the step size. Keep pressing "-" until the exposure is short, at about 0.1 s
+    or the shortest value available. Then scroll up to the INTENSITY [I] row and press "-" about 3 times to spread
+    the beam, reading Dose rate back after each group of presses. Stop when the Dose rate has clearly dropped from
+    its starting value. Change one control at a time and do not touch FOCUS.
+  success: The EXPOSURE row and the Acquisition readout show a short exposure (≤ 0.1 s or the minimum). The Intensity
+    (C2) and Dose rate readouts are lower than at the start. No 'Camera saturated' or 'CCD BURN' alert is visible.
+  hold_s: 1.0
+  max_actions: 16
+  verify: true
+  critical: true
+- id: t2_insert_sa_aperture
+  title: Insert the selected-area aperture
+  instruction: Click the "SA AP" button on the left console, in the button row under the INTENSITY and COND AP knobs.
+    Collapse "Instrument controls" to watch the live image. The SA aperture should appear as a circular bright area
+    isolating the region of interest. If no Au particle area lies inside it, note this, but do not move the stage.
+  success: The SA AP button LED is lit, and the live camera image shows a circular selected-area aperture outline
+    around part of the specimen.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: true
+- id: t2_switch_diffraction
+  title: Switch to diffraction mode
+  instruction: Click the "DIFF" button on the left console (leftmost button in the lower row). Watch the live camera
+    image immediately. If 'Camera saturated' or 'CCD BURN' appears, press INTENSITY [I] "-" and/or EXPOSURE [E]
+    "-" at once until the alert clears. Expand "Instrument controls" and read the camera length on the Magnification/camera-length
+    readout.
+  success: 'The DIFF LED is lit, and the live camera image shows a diffraction pattern: a bright central beam with
+    rings or discrete spots around it. No saturation or CCD BURN alert is visible.'
+  hold_s: 2.0
+  max_actions: 12
+  verify: true
+  critical: true
+- id: t2_record_pattern
+  title: Record and describe the SAED pattern
+  instruction: 'Collapse "Instrument controls" so the camera image is visible, and zoom on it.
+
+
+    1. **Check the pattern size.** If the pattern is too small or too large (rings beyond the field), adjust MAG/CAM
+    L one detent at a time with its -/+ in the Control panel, rechecking for saturation after each detent.
+
+    2. **Classify the pattern.** Record whether it is continuous rings (polycrystalline), spotty rings, or a single-crystal
+    spot pattern, including its symmetry (e.g. 4-fold for [001] or 6-fold for [111] in fcc Au).
+
+    3. **Measure.** Estimate the radii of the first 3-4 rings or spot rows, relative to the first one.
+
+    4. **Read the camera length.** Expand "Instrument controls" and read the camera length.
+
+
+    Report everything in `readouts`.'
+  success: A diffraction pattern with a central beam and rings or spots is visible, with no saturation alert. The
+    operator has reported the pattern type, the relative radii and the camera length.
+  hold_s: 0.0
+  max_actions: 14
+  verify: true
+  critical: false
+- id: t2_return_imaging
+  title: Return to image mode
+  instruction: Click "DIFF" again to return to image mode, then click "SA AP" to retract the SA aperture. Check
+    the live camera image for any saturation alert. Leave the beam spread; do not converge it again.
+  success: The DIFF and SA AP LEDs are off, the live camera shows a normal image of the specimen, and no saturation
+    or CCD BURN alert is visible.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+- id: t2_session_report
+  title: Check the session report
+  instruction: Click the "?" button in the top-right corner, then click "Report" in the menu bar. Read Peak specimen
+    dose, Filament wear, CCD burn and Vacuum OK, and put them in `readouts`. The Lab 03 goals are not expected to
+    be complete. Zoom on the report if the text is small.
+  success: A 'Session report' window is visible showing CCD burn 0 and Vacuum OK true, and the peak dose value has
+    been read.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false

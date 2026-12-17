@@ -1,0 +1,35 @@
+claude CLI : /home/leonid/.var/app/com.vscodium.codium/data/codium/extensions/anthropic.claude-code-2.1.346-linux-x64/resources/native-binary/claude
+protocol   : Lab 03: Au nanoparticle HRTEM at Scherzer focus
+run dir    : /home/leonid/Schreibtisch/MaterialScience/Microscopy/AgentMicroscope/runs/20261217-112806
+
+== Step [setup_ui] Bring up the operator UI
+  1. key(F7)                            | 3D microscope room view; no F7 or F8 windows are open. Monitors show the TEMTWIN Control screen and camera image in the 3D scene only.
+  2. key(F8)                            | Control panel (F7) is open with knob rows and -/+ buttons. The Control PC window (F8) is not visible yet.
+  3. click(561,114)                     | Control panel (F7) and Control PC (F8) windows are both open. The PC window shows 'Instrument controls' collapsed (triangle at left) with the live cam
+  4. step_done                          | Control panel (F7) is open with knob rows and -/+ buttons. Control PC window (F8) is open with Instrument controls expanded, showing TEMTWIN Control, 
+   VERIFY PASS: Control panel (F7): "FILAMENT [H] - + 1.10", "HT [V] - + 200 kV", "SPOT [P] - + 100 /m".
+Control PC and camera (F8): "Instrument controls", "TEMTWIN Control · 03-au-hrtem", "Step 1 of 2", "Scherzer fo
+   -> PASSED (3 actions, 0 zooms, 34.8s)
+
+== Step [survey] Record the starting state and inspect the specimen
+  1. click(560,114)                     | TEMTWIN Control is expanded. Starting readouts are legible. Lab tracker shows Step 1 of 2: Scherzer focus (-60 +/- 20 nm). The live camera image is no
+  2. step_done                          | Instrument controls collapsed; camera image (2 nm scale bar) and FFT are shown. A faceted diamond-shaped particle with sharp dark edges at the corners
+   VERIFY PASS: "▸ Instrument controls", "Acquiring · 1.00 s · auto contrast", scale bar label "2 nm". The left panel shows the camera image and the right panel shows the FFT. The corners of the camera image show sha
+   -> PASSED (1 actions, 0 zooms, 25.6s)
+
+== Step [scherzer_focus] Objective lens to Scherzer defocus
+  1. click(561,114)                     | Control panel F7 is open showing rows FILAMENT to C2 AP; FOCUS row not visible. PC window has Instrument controls collapsed.
+  2. scroll(175,380, notches=10)        | The Instrument controls are expanded. The tracker shows Step 1 of 2: Scherzer focus. Defocus reads 0 nm. The Control panel (F7) is showing the upper r
+  3. click(88,260)                      | Control panel shows FOCUS [F] row with '-' at (88,260) and value 0.000 nm. TEMTWIN Control shows Defocus 0 nm, Step 1 of 2.
+  4. click(88,260) x11                  | One press of FOCUS '-' changed the value from 0 to -5.00 nm, so the step is 5 nm per press. The TEMTWIN readout shows Defocus -5 nm. Tracker is still 
+  5. wait(2.0s)                         | Defocus readout shows -60 nm, FOCUS row -60.0 nm. Tracker shows Step 1 of 2 with 'holding 1 / 2 s'; need to wait for hold to complete.
+  6. step_done                          | Defocus readout shows -60 nm, FOCUS row -60.0 nm. Tracker now shows 'Step 2 of 2' (Spread for coherence), so the focus goal was accepted.
+   VERIFY PASS: "Defocus -60 nm" (TEMTWIN Control readouts); "FOCUS [F] - + -60.0 nm" (Control panel); "Step 2 of 2 Spread for coherence (alpha_s < 0.1 mrad)".
+   -> PASSED (5 actions, 0 zooms, 57.2s)
+
+======================================================================
+  PASSED  setup_ui           actions=3   Control panel (F7): "FILAMENT [H] - + 1.10", "HT [V] - + 200 kV", "SPOT [P] - + 100 /m".
+C
+  PASSED  survey             actions=1   "▸ Instrument controls", "Acquiring · 1.00 s · auto contrast", scale bar label "2 nm". The
+  PASSED  scherzer_focus     actions=5   "Defocus -60 nm" (TEMTWIN Control readouts); "FOCUS [F] - + -60.0 nm" (Control panel); "St
+OVERALL: PASSED | LM calls 26 | cost $0.55 | report: /home/leonid/Schreibtisch/MaterialScience/Microscopy/AgentMicroscope/runs/20261217-112806/report.md

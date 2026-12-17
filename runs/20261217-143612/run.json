@@ -1,0 +1,81 @@
+{
+  "protocol": "Lab 03: Au nanoparticle HRTEM at Scherzer focus",
+  "passed": false,
+  "steps": [
+    {
+      "id": "setup_ui",
+      "title": "Bring up the operator UI",
+      "status": "failed",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "stopped by supervisor"
+    },
+    {
+      "id": "survey",
+      "title": "Record the starting state and inspect the specimen",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped: run stopped by supervisor"
+    },
+    {
+      "id": "scherzer_focus",
+      "title": "Objective lens to Scherzer defocus",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped: run stopped by supervisor"
+    },
+    {
+      "id": "spread_coherence",
+      "title": "Spread the illumination for spatial coherence",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped: run stopped by supervisor"
+    },
+    {
+      "id": "session_report",
+      "title": "Verify with the session report",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped: run stopped by supervisor"
+    }
+  ],
+  "report_markdown": "# Run Report: Lab 03 \u2013 Au nanoparticle HRTEM at Scherzer focus\n\n## Summary\n- **Result: FAIL.** The run was stopped by the supervisor at the first step (`setup_ui`). No protocol objective was attempted.\n- **Final settings:** None recorded. No readouts or actions exist, so no settings were changed or verified.\n- Target settings were not reached:\n  - Scherzer defocus (about -60 nm): not set.\n  - Spatial coherence (alpha_s < 0.1 mrad): not set.\n\n## Step-by-step results\n| # | Step | Status | Actions used | Notes |\n|---|------|--------|--------------|-------|\n| 1 | setup_ui \u2013 Bring up the operator UI | Failed | 0 | \"stopped by supervisor\". No readouts, verifier evidence or issue recorded. |\n| 2 | survey \u2013 Record starting state and inspect specimen | Skipped | 0 | Run stopped by supervisor. |\n| 3 | scherzer_focus \u2013 Objective lens to Scherzer defocus | Skipped | 0 | Run stopped by supervisor. |\n| 4 | spread_coherence \u2013 Spread illumination for spatial coherence | Skipped | 0 | Run stopped by supervisor. |\n| 5 | session_report \u2013 Verify with session report | Skipped | 0 | Run stopped by supervisor. |\n\nThe records do not state why the supervisor stopped the run.\n\n## Instrument state & safety\n- **Actions taken:** 0 across all steps, so the agent made no changes to the instrument.\n- **Constraints:** No actions were logged, so there is no record of any violation. The restricted controls (FILAMENT, HT, GUN TILT/SHIFT, apertures, stage) were not touched, and no F10 or page reload was recorded.\n- **Dose, filament wear, CCD status, vacuum:** Not recorded. No readouts were captured and no CCD alerts (Camera saturated / CCD BURN) appear in the records.\n- The starting state was never recorded, so the instrument's state during this run is unknown.\n\n## Observations and recommendations\n- The run ended before any measurement or adjustment, so there is no evidence about focus, coherence or specimen condition.\n- Find out why the supervisor stopped the run (the records give no cause) and whether the operator UI failed to come up.\n- Once the cause is resolved, re-run the protocol from step 1. Record the starting state in `survey` before any adjustment, and change one control at a time with read-back.\n- Confirm instrument state (CCD, vacuum, dose) at the start of the next run, since this run provides no baseline.",
+  "run_dir": "/home/leonid/Schreibtisch/MaterialScience/Microscopy/AgentMicroscope/runs/20261217-143612",
+  "duration_s": 21.5,
+  "lm_calls": 4,
+  "cost_usd": 0.1373276
+}
