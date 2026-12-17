@@ -1,4 +1,29 @@
 # AgentMicroscope: a vision-only DSPy agent operating a TEM digital twin
+### Author: Leonid Didukh (ledidukh@gmail.com)
+
+
+### Installation:
+To run this tool one has to setup the dependencies. I used python
+```bash
+
+cd Microscopy/AgentMicroscope
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m playwright install chromium
+
+```
+The agent is use the LLM as backbone, so there are several means how to run it, either using claude_cli or external LLM/ Ollama.
+The agentic workflow was tested using claude_cli with opus model.
+
+You need a logged-in Claude Code CLI. The CLI is found via `$CLAUDE_CLI`, then `$PATH`, then the usual install
+locations, including the binary bundled with the VS Code / VSCodium extension. Use `--claude-cli /path/to/claude`
+to point at a specific one. This solution consist of loop of agents, so user may define different models for specific agent.
+
+If user wants to validate another model, then change the code in run_agent.py
+```
+dspy.LM("anthropic/claude-sonnet-5-5")    # reads ANTHROPIC_API_KEY
+dspy.LM("ollama/qwen2.5vl:7b")            # local server at http://localhost:11434/v1
+```
+
 
 A DSPy agent that runs the [TEM twin](https://cab-ucf.github.io/tem/#03-au-hrtem) (a 200 kV LaB6
 transmission electron microscope rendered with WebGL/WASM) the way a person would: it **looks at
@@ -9,6 +34,13 @@ verifier confirms each step visually, and a report is written. It never breaks a
 you first.
 
 The language model is the **`claude` CLI** (Claude Code in print mode), wrapped as a DSPy `BaseLM`.
+
+Planner (PlanTask, ChainOfThought). It gets your request, the instrument profile, a screenshot, the example protocols and the session history. It writes a protocol: steps, each with an instruction, a one-screenshot success criterion and a record list. It asks you before breaking any constraint.
+Operator (OperateStep, Predict). This is a vision-only loop: screenshot with pixel rulers, then one action (click, key, scroll, zoom, ask_user, step_done). The harness adds two checks: the repetition guard, and a refusal of step_done until the record values are reported.
+Verifier (VerifyStep). An independent model judges a fresh screenshot against success. A rejection goes back to the operator as feedback.
+Refinement. If the task fails, the failure analysis goes back to the planner, which writes a new protocol, up to --refine-rounds times.
+Reporter (WriteReport).
+
 
 ```
   your task ──▶ planner ChainOfThought(PlanTask) ──▶ protocol_taskNN.yaml (steps + visual success criteria)
@@ -28,30 +60,12 @@ The language model is the **`claude` CLI** (Claude Code in print mode), wrapped 
         every LM call ──▶ ClaudeCLILM ──▶ `claude -p --input-format stream-json --tools "" ...`
 ```
 
-## Setup
-
-```bash
-cd Microscopy/AgentMicroscope
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m playwright install chromium
-```
-
-You need a logged-in Claude Code CLI. The CLI is found via `$CLAUDE_CLI`, then `$PATH`, then the usual install
-locations, including the binary bundled with the VS Code / VSCodium extension. Use `--claude-cli /path/to/claude`
-to point at a specific one.
-
 ## Run
 
 ```bash
 .venv/bin/python run_agent.py                                   # open the twin; give tasks in the console
-.venv/bin/python run_agent.py --task "set Scherzer defocus, then spread the beam until the lab is complete"
 .venv/bin/python run_agent.py --task "..." --task "..." --no-linger   # batch: plan + run, then exit
 .venv/bin/python run_agent.py --model opus --planner-model opus --verifier-model sonnet
-.venv/bin/python run_agent.py --task "..." --refine-rounds 3      # if it fails: up to 3 refined reruns (default 2)
-.venv/bin/python run_agent.py --url "https://cab-ucf.github.io/tem/#01-illumination"   # another lab
-# fixed protocols (the example, or one the planner wrote earlier):
-.venv/bin/python run_agent.py --protocol protocols/03_au_hrtem.yaml --steps setup_ui scherzer_focus
-.venv/bin/python run_agent.py --protocol runs/<ts>/protocol_task01.yaml
 ```
 
 ### Files: instrument vs. protocols
@@ -83,6 +97,7 @@ on its own:
 - Hard limits: the harness refuses F5/F10/reload keys whatever the answer.
 
 ### Live console (chat windows)
+Solution allows to trace the execution of agents, store the session and replay them. Also the chat windows contain the chat console for human-communication with agent. 
 
 Every run starts a local web console at **http://127.0.0.1:8765/** and opens it in your browser. It shows:
 - **Operator chat**: one message per decision, with what it sees, its reasoning, its plan, the exact action with its
@@ -109,27 +124,6 @@ running an agent:
 .venv/bin/python -m tem_agent.live runs/<timestamp>   # open one run directly
 ```
 
-### Refinement: rerunning failed tasks
-
-If a task fails (a step not verified, budget exhausted, a critical step failed), the agent does not stop there:
-1. A **failure analysis** is built for each step: status, actions used vs. budget, the instruction and success
-   criterion, the verifier's issue and evidence, the last actions with their results, and the readouts.
-2. The planner gets the analyses of all earlier attempts (`previous_attempts` in `PlanTask`). It diagnoses the root
-   cause (wrong control, hidden row, increment too small, budget too small, success not visible, goal not held, …)
-   and writes an **improved protocol from the current state**: it skips what is already achieved, and it may not
-   weaken the user's goal. Its reply says what it changed.
-3. The new protocol runs. This repeats until the task passes or the rounds run out.
-
-- Number of rounds: `--refine-rounds N` (default 2, 0 = off). It can also be set per task with the **refine rounds**
-  box next to the task field, or `rounds=3 <task>` in the terminal.
-- Files: round k of task NN writes `protocol_taskNN_rk.yaml`, `report_taskNN_rk.md` and `run_taskNN_rk.json`.
-- Console: a "Refinement · ROUND k/N" card (expand it to see the analysis sent to the planner), plans tagged
-  REFINEMENT k/N, and a final "Task N PASSED after k refinement round(s)" or "FAILED …" line. A failed task has a
-  **↻ Rerun task** button that queues it again with a fresh plan.
-- A failed `--protocol` run is refined the same way: the planner gets its failure analysis and completes it.
-- Not refined: tasks you stopped (Stop / End session), tasks the planner answered with a question, and tasks whose
-  needed constraint waiver you denied.
-- Waivers you allowed for a task hold in all of its refinement rounds.
 
 ### Task session
 
@@ -161,16 +155,17 @@ The exit code is 0 only if the `--protocol` run and every task finally passed (c
 Headed Chromium is the default because WebGL then runs on the GPU (≈30 fps, screenshots in ~0.2 s).
 `--headless` falls back to software rendering, which works without a display but is much slower.
 
-## How it works
+## How it works:
 
-| Piece | File | Notes |
-|---|---|---|
-| Claude CLI as DSPy LM | `tem_agent/claude_cli_lm.py` | A DSPy 3.5 lm15 engine. One stateless `claude -p` subprocess per call. Images go in as base64 blocks over `--input-format stream-json`. Tools, MCP, settings and CLAUDE.md are disabled, so the CLI acts as a pure multimodal LM. Tracks calls and the CLI-reported cost. |
-| Vision-only environment | `tem_agent/env.py` | Screenshots get **pixel rulers** so the model can read click coordinates. The 1344×840 viewport is small enough that Claude sees it without downscaling. `zoom` returns a magnified crop whose rulers still show full-screen coordinates. Actions: click (with repeat), double/right click, drag, wheel-scroll at a point, hover, key, type, wait. |
-| Instrument + protocol | `tem_agent/protocol.py` | `Instrument` (URL, manual, safety constraints) and `Protocol` (steps with `instruction`, visual `success`, `hold_s`, `max_actions`, `critical`, plus task constraints and supervisor waivers). |
-| Planner | `tem_agent/session.py` | `PlanTask` writes a protocol per task and lists any constraint waivers it needs; the session asks the supervisor and executes the protocol. |
-| Agent | `tem_agent/agent.py` | Per step: perceive → operator picks one action (or `ask_user` for a constraint waiver) → execute → repeat. On `step_done` it waits `hold_s`, then an **independent verifier** judges a fresh screenshot and quotes the on-screen evidence. A rejection goes back to the operator as feedback. A failed critical step aborts the run. F5/F10/reload keys are refused. |
-| Report | `tem_agent/report.py` | The results table is built from verifier verdicts; the LM narrative comes after it. |
+
+### Parameters:
+The operator's Action has these fields:
+
+kind: click, double/right click, drag, scroll, move, key, type, wait, zoom, ask_user, step_done, step_failed;
+x, y, repeat (1–50), notches, key, text, seconds;
+target and expect, which say what the action aims at and what should change;
+constraint, used only with ask_user.
+
 
 ## Example: the Lab 03 protocol (`protocols/03_au_hrtem.yaml`)
 
