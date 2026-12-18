@@ -1,0 +1,93 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 1 (refinement 2/2): Au SAED: desaturate, focus, find rings, read camera length and radii'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: 'Obtain a selected-area diffraction pattern of the Au specimen (rings or spots around a sharp central
+  beam) on the live camera image with no saturation or CCD BURN alert. Record the camera length and the relative
+  ring or spot radii for indexing against 1 : 1.155 : 1.633 : 1.915. Verified on the live image and by the Session
+  report (CCD burn 0, Vacuum OK).'
+constraints:
+- Do not change FILAMENT, HT, SPOT or GUN settings.
+- Do not leave DIFF mode and do not remove the SA aperture.
+- Change exposure and intensity in single small steps and look at the live image after each; never leave the 'Camera
+  saturated' alert on screen.
+steps:
+- id: t1r2_desaturate
+  title: Cut exposure to clear saturation
+  instruction: Keep the live camera image shown in the Control PC window (Instrument controls collapsed). In the
+    Control panel (F7), scroll the mouse wheel down over the panel to reach the EXPOSURE [E] row. Press EXPOSURE
+    [E] "-" once to learn the step size, then keep pressing it (using repeat) until the exposure is about 0.1-0.2
+    s. Check that the central spot is no longer a flat white blown-out disc and that no 'Camera saturated' alert
+    is shown.
+  success: The live camera image is shown in DIFF mode, the central spot is no longer a flat saturated white disc,
+    and no 'Camera saturated' or 'CCD BURN' alert is visible. The 'Acquiring' bar shows an exposure of about 0.1-0.3
+    s.
+  hold_s: 2.0
+  max_actions: 16
+  verify: true
+  critical: true
+  record:
+  - Exposure
+- id: t1r2_sharpen_spot
+  title: Focus the diffraction pattern
+  instruction: In the Control panel scroll to the FOCUS [F] row (it shows a diffraction focus value in mm). Press
+    FOCUS "+" once and look at the central spot. If it gets smaller and sharper, continue in that direction in single
+    steps. If it gets larger, press "-" instead. Stop when the central spot is smallest and sharpest. Keep the live
+    image on screen.
+  success: The live camera image shows a small sharp central spot (clearly smaller than the earlier large disc),
+    with no 'Camera saturated' or 'CCD BURN' alert.
+  hold_s: 1.0
+  max_actions: 16
+  verify: true
+  critical: false
+  record:
+  - FOCUS (diffraction)
+- id: t1r2_find_rings
+  title: Bring out the rings or spots
+  instruction: 'With the live image on screen, raise EXPOSURE [E] "+" one step at a time (look after each step)
+    until faint rings or discrete spots appear around the central spot. If the central spot saturates first, press
+    INTENSITY [I] "-" once to spread the beam and continue. If nothing shows up to an exposure of about 2 s, change
+    MAG / CAM L [M]: scroll the panel to the MAG/CAM L row and press "-" one step at a time to shorten the camera
+    length. This pulls rings inward so they fall inside the field. Stop as soon as rings or spots are visible. If
+    ''Camera saturated'' appears, press EXPOSURE "-" or INTENSITY "-" at once.'
+  success: The live camera image shows a central beam with visible rings or discrete spots around it, and no 'Camera
+    saturated' or 'CCD BURN' alert is visible.
+  hold_s: 2.0
+  max_actions: 24
+  verify: true
+  critical: true
+  record:
+  - Exposure
+  - Intensity (C2)
+  - Description of pattern (rings or spots)
+- id: t1r2_read_pattern
+  title: Read camera length and ring radii
+  instruction: 'Zoom on the live camera image. Estimate the radius from the central beam of each visible ring or
+    spot ring, in image pixels (use the scale bar if shown). Compute the ratios relative to the innermost ring and
+    compare them with 1 : 1.155 : 1.633 : 1.915. Then click "Instrument controls" once to expand it and read the
+    Camera length on the readout. Then click it once more to collapse it so the live image is on screen again.'
+  success: The live camera image with the diffraction pattern is shown (Instrument controls collapsed), with no
+    'Camera saturated' or 'CCD BURN' alert.
+  hold_s: 0.0
+  max_actions: 12
+  verify: true
+  critical: false
+  record:
+  - Camera length
+  - Ring or spot radii
+  - Radius ratios
+  - Pattern type
+- id: t1r2_session_report
+  title: Verify with the session report
+  instruction: Click the "?" button in the top-right corner, then click "Report" in the menu bar. Read Goals, Peak
+    specimen dose, CCD burn and Vacuum OK. Zoom on the report if the text is small.
+  success: A "Session report" window is visible and shows CCD burn 0 and Vacuum OK true.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Goals
+  - Peak specimen dose
+  - CCD burn
+  - Vacuum OK

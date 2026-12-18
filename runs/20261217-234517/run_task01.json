@@ -1,0 +1,737 @@
+{
+  "protocol": "Task 1: Measure Au lattice fringe spacing at Scherzer focus",
+  "passed": true,
+  "steps": [
+    {
+      "id": "t1_setup_ui",
+      "title": "Bring up the operator UI",
+      "status": "passed",
+      "actions_used": 1,
+      "zooms_used": 0,
+      "readouts": {
+        "Magnification": "500000 x",
+        "Defocus": "0 nm",
+        "Intensity (C2)": "21.20 /m",
+        "Acquisition": "1.00 s \u00b7 26%",
+        "Dose rate": "185.02 e/\u00c5\u00b2/s",
+        "Spot (C1)": "100 /m",
+        "High tension": "200 kV",
+        "Beam current": "1.89 nA",
+        "Peak dose": "34833.2 e/\u00c5\u00b2",
+        "Mode": "TEM image",
+        "Control panel": "open (F7), rows with -/+ buttons (MAG/CAM L, STIG, IMAGE SHIFT, STAGE Z, EXPOSURE, FOCUS, TILT, STAGE XY, OBJ AP POS)",
+        "Control PC window": "open (F8), Instrument controls expanded",
+        "lab tracker": "Step 1 of 2",
+        "help overlay": "not visible (only the '?' button at top right)"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "Control panel (F7) shows \"MAG / CAM L [M] - + 500.0 kx\", \"FOCUS [F] - + 0.000 nm\", \"STIG [O] - + < > 0.000 / 0.000 nm\". \"Control PC and camera (F8)\" shows \"\u25bc Instrument controls\", \"TEMTWIN Control \u00b7 03-au-hrtem\", \"Step 1 of 2\", \"Scherzer focus (-60 +/- 20 nm)\", \"Magnification 500000 x\", \"Defocus 0 nm\".",
+        "issue": "",
+        "readouts": {
+          "Control panel": "open (F7), rows with -/+ buttons (MAG/CAM L, STIG, IMAGE SHIFT, STAGE Z, EXPOSURE, FOCUS, TILT, STAGE XY, OBJ AP POS)",
+          "Control PC window": "open (F8), Instrument controls expanded",
+          "lab tracker": "Step 1 of 2",
+          "Magnification": "500000 x",
+          "Defocus": "0 nm",
+          "help overlay": "not visible (only the '?' button at top right)"
+        },
+        "reasoning": "Check the Control panel for knob rows with -/+ buttons, and the F8 window for the \"Step 1 of 2\" tracker plus the Magnification and Defocus readouts. Also check that the help overlay is closed.",
+        "frame": "frames/0019_t1_setup_ui_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 248.0,
+          "frame": "frames/0017_t1_setup_ui.png",
+          "observation": "The help overlay appears to be open (a tooltip/help text at top-left and the menu bar at top). The Control panel (F7) is open on the left, partly hidden by the help text. The F8 window is open with Instrument controls expanded: \"Step 1 of 2\", Scherzer focus, and readouts are visible.",
+          "plan": "Click \"? F1\" to close the help overlay, then confirm the panel and the readouts are visible, then step_done.",
+          "action": {
+            "kind": "click",
+            "x": 1245,
+            "y": 26,
+            "repeat": 1,
+            "target": "? F1 help button",
+            "expect": "Help overlay closes and the Control panel becomes fully visible"
+          },
+          "result": "left-clicked (1245,26) x1",
+          "reasoning": "The success criteria appear met: the control panel has rows with -/+ buttons, and the TEMTWIN screen shows Step 1 of 2 plus Magnification and Defocus. The help overlay's menu bar is still shown and the help text covers part of the panel, so I should close it by clicking \"? F1\". The readouts are legible now, so I report them first. Closing the overlay is a low-risk action that makes the panel fully visible.",
+          "readouts": {
+            "Magnification": "500000 x",
+            "Defocus": "0 nm",
+            "Intensity (C2)": "21.20 /m",
+            "Acquisition": "1.00 s \u00b7 87%",
+            "Dose rate": "185.02 e/\u00c5\u00b2/s",
+            "Spot (C1)": "100 /m",
+            "High tension": "200 kV",
+            "Beam current": "1.89 nA"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 258.4,
+          "frame": "frames/0018_t1_setup_ui.png",
+          "observation": "Help overlay is closed. Control panel (F7) is open with knob rows and -/+ buttons. Control PC window (F8) is open with Instrument controls expanded, showing the lab tracker \"Step 1 of 2\" (Scherzer focus) and readouts.",
+          "plan": "Mark the step done, then proceed to set the Scherzer defocus (-60 nm) in the next step.",
+          "action": {
+            "kind": "step_done",
+            "x": 481,
+            "y": 65,
+            "x2": 1299,
+            "y2": 640,
+            "repeat": 1,
+            "target": "Control panel and TEMTWIN Control tracker",
+            "expect": "Step is accepted as complete"
+          },
+          "result": "verified",
+          "reasoning": "The success criteria are visibly met on this screenshot: the Control panel shows knob rows with -/+ buttons, and the TEMTWIN Control screen shows \"Step 1 of 2\" and the readouts including Magnification and Defocus. The values are legible, so I can report them and finish the step.",
+          "readouts": {
+            "Magnification": "500000 x",
+            "Defocus": "0 nm",
+            "Intensity (C2)": "21.20 /m",
+            "Acquisition": "1.00 s \u00b7 26%",
+            "Dose rate": "185.02 e/\u00c5\u00b2/s",
+            "Spot (C1)": "100 /m",
+            "High tension": "200 kV",
+            "Beam current": "1.89 nA",
+            "Peak dose": "34833.2 e/\u00c5\u00b2",
+            "Mode": "TEM image"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0020_t1_setup_ui_end.png",
+      "duration_s": 31.6,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1_scherzer_focus",
+      "title": "Objective lens to Scherzer defocus",
+      "status": "passed",
+      "actions_used": 3,
+      "zooms_used": 0,
+      "readouts": {
+        "Defocus": "-60 nm",
+        "Magnification": "500000 x",
+        "High tension": "200 kV",
+        "Intensity (C2)": "21.20 /m",
+        "FOCUS": "-60.0 nm",
+        "Acquisition": "1.00 s",
+        "FOCUS panel": "-60.0 nm",
+        "Dose rate": "185.02 e/\u00c5\u00b2/s",
+        "Tracker": "Step 2 of 2",
+        "Defocus (TEMTWIN Control)": "-60 nm",
+        "Control panel FOCUS": "-60.0 nm",
+        "Lab tracker": "Step 2 of 2 - Spread for coherence (alpha_s < 0.1 mrad)"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "TEMTWIN Control shows \"Defocus -60 nm\" (the \"-\" is partly cut off in the magnified view, but the value is clear in the main screenshot). The Control panel row reads \"FOCUS [F] - + -60.0 nm\". The tracker header reads \"Step 2 of 2\" with the title \"Spread for coherence (alpha_s < 0.1 mrad)\".",
+        "issue": "",
+        "readouts": {
+          "Defocus (TEMTWIN Control)": "-60 nm",
+          "Control panel FOCUS": "-60.0 nm",
+          "Lab tracker": "Step 2 of 2 - Spread for coherence (alpha_s < 0.1 mrad)"
+        },
+        "reasoning": "Check the Defocus readout on the TEMTWIN Control screen and the lab tracker text against the success criteria.",
+        "frame": "frames/0025_t1_scherzer_focus_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 275.8,
+          "frame": "frames/0021_t1_scherzer_focus.png",
+          "observation": "The Control panel shows FOCUS [F] at 0.000 nm with \"-\" and \"+\" buttons. The TEMTWIN Control shows Step 1 of 2 (Scherzer focus) and Defocus 0 nm. No actions taken yet in this step.",
+          "plan": "Click \"-\" once, read the value, then repeat the remaining presses to reach about -60 nm.",
+          "action": {
+            "kind": "click",
+            "x": 88,
+            "y": 260,
+            "repeat": 1,
+            "target": "FOCUS [F] '-' button",
+            "expect": "FOCUS value changes from 0.000 nm by one detent step"
+          },
+          "result": "left-clicked (88,260) x1",
+          "reasoning": "Press the FOCUS \"-\" button once to learn the step size.",
+          "readouts": {
+            "Defocus": "0 nm",
+            "Magnification": "500000 x"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 285.5,
+          "frame": "frames/0022_t1_scherzer_focus.png",
+          "observation": "One press of FOCUS \"-\" changed the value from 0 to -5.00 nm. The TEMTWIN readout shows Defocus -5 nm. The tracker shows Step 1 of 2 (Scherzer focus). Target is -60 nm, so 11 more presses are needed.",
+          "plan": "Press FOCUS \"-\" 11 more times, then read the Defocus back on the readouts and hold for 2 s.",
+          "action": {
+            "kind": "click",
+            "x": 88,
+            "y": 260,
+            "repeat": 11,
+            "target": "FOCUS [F] '-' button",
+            "expect": "FOCUS value goes from -5.00 nm to -60.00 nm"
+          },
+          "result": "left-clicked (88,260) x11",
+          "reasoning": "The step size is 5 nm per press. From -5 nm, 11 more presses reach -60 nm. The constraint to change one control at a time in small increments is respected, since only FOCUS is pressed and the result is read back afterwards.",
+          "readouts": {
+            "Defocus": "-5 nm",
+            "Magnification": "500000 x",
+            "High tension": "200 kV",
+            "Intensity (C2)": "21.20 /m"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 303.7,
+          "frame": "frames/0023_t1_scherzer_focus.png",
+          "observation": "The Control panel shows FOCUS -60.0 nm. The TEMTWIN Control readouts show Defocus -60 nm. The tracker shows \"Step 1 of 2\" with \"Scherzer focus (-60 +/- 20 nm)\" and \"holding 1 / 2 s\".",
+          "plan": "Wait 2 s, check that the tracker advances to Step 2 of 2, then step_done.",
+          "action": {
+            "kind": "wait",
+            "repeat": 1,
+            "seconds": 2.0,
+            "target": "Lab tracker hold",
+            "expect": "Tracker advances to Step 2 of 2 (hold complete)"
+          },
+          "result": "waited 2.0s",
+          "reasoning": "The defocus is -60 nm, inside the -80 to -40 nm window. The goal is holding, 1 of 2 s. The success criteria need \"Step 2 of 2\" or \"Lab complete\", so I should wait about 2 s for the hold to finish.",
+          "readouts": {
+            "Defocus": "-60 nm",
+            "FOCUS": "-60.0 nm",
+            "Magnification": "500000 x",
+            "Intensity (C2)": "21.20 /m",
+            "Acquisition": "1.00 s"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 4,
+          "t": 313.9,
+          "frame": "frames/0024_t1_scherzer_focus.png",
+          "observation": "The TEMTWIN Control screen shows Defocus -60 nm, and the Control panel FOCUS row reads -60.0 nm. The lab tracker shows \"Step 2 of 2: Spread for coherence\", which is the next lab goal. The Defocus goal appears to have been completed and the tracker has advanced.",
+          "plan": "Mark the step done, then continue with the spread illumination step.",
+          "action": {
+            "kind": "step_done",
+            "x": 517,
+            "y": 380,
+            "x2": 900,
+            "y2": 470,
+            "repeat": 1,
+            "target": "Defocus readout and lab tracker",
+            "expect": "Step accepted: Defocus -60 nm within window and tracker at Step 2 of 2"
+          },
+          "result": "verified",
+          "reasoning": "The success criteria are a Defocus between -80 and -40 nm and a tracker at \"Step 2 of 2\" or \"Lab complete\". Both are visible on this screenshot: Defocus is -60 nm and the tracker reads Step 2 of 2. The last action worked, so the step is done.",
+          "readouts": {
+            "Defocus": "-60 nm",
+            "FOCUS panel": "-60.0 nm",
+            "Magnification": "500000 x",
+            "Intensity (C2)": "21.20 /m",
+            "Acquisition": "1.00 s",
+            "Dose rate": "185.02 e/\u00c5\u00b2/s",
+            "Tracker": "Step 2 of 2"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0026_t1_scherzer_focus_end.png",
+      "duration_s": 55.8,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1_spread_coherence",
+      "title": "Spread the illumination",
+      "status": "passed",
+      "actions_used": 4,
+      "zooms_used": 0,
+      "readouts": {
+        "Intensity (C2)": "21.05 /m",
+        "Defocus": "-60 nm",
+        "Dose rate": "28.96 e/\u00c5\u00b2/s",
+        "Magnification": "500000 x",
+        "Exposure": "1.00 s",
+        "INTENSITY": "21.1 /m",
+        "Acquisition": "1.00 s",
+        "Beam current": "1.89 nA",
+        "Peak dose": "48872.7 e/\u00c5\u00b2",
+        "lab_tracker": "Lab complete",
+        "INTENSITY (Control panel)": "21.0 /m"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "\"Lab complete\" (green text, magnified view confirms); \"Defocus -60 nm\"; \"Intensity (C2) 21.05 /m\"; Control panel \"INTENSITY [I] ... 21.0 /m\"",
+        "issue": "",
+        "readouts": {
+          "lab_tracker": "Lab complete",
+          "Defocus": "-60 nm",
+          "Intensity (C2)": "21.05 /m",
+          "INTENSITY (Control panel)": "21.0 /m",
+          "Dose rate": "28.96 e/\u00c5\u00b2/s"
+        },
+        "reasoning": "Check the lab tracker for \"Lab complete\" and the Defocus readout in the F8 window, and confirm it is within -80 to -40 nm.",
+        "frame": "frames/0032_t1_spread_coherence_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 331.7,
+          "frame": "frames/0027_t1_spread_coherence.png",
+          "observation": "The Control panel is open but scrolled down; the INTENSITY row is not visible. The F8 window shows the tracker at Step 2 of 2 \"Spread for coherence\". Readouts: Intensity (C2) 21.20 /m, Defocus -60 nm, Dose rate 185.02 e/\u00c5\u00b2/s.",
+          "plan": "Scroll the panel up to find INTENSITY, press \"-\" about 3 times, then check the tracker.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 250,
+            "repeat": 1,
+            "notches": -10,
+            "target": "Control panel",
+            "expect": "Panel scrolls up to show the INTENSITY [I] row"
+          },
+          "result": "scrolled -10 notches at (170,250)",
+          "reasoning": "I need to reach the INTENSITY row, so I scroll up over the Control panel. The readouts are legible now and recorded below.",
+          "readouts": {
+            "Intensity (C2)": "21.20 /m",
+            "Defocus": "-60 nm",
+            "Dose rate": "185.02 e/\u00c5\u00b2/s",
+            "Magnification": "500000 x",
+            "Exposure": "1.00 s"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 341.7,
+          "frame": "frames/0028_t1_spread_coherence.png",
+          "observation": "The Control panel shows INTENSITY [I] at 21.2 /m. The tracker shows Step 2 of 2 \"Spread for coherence (alpha_s < 0.1 mrad)\". Defocus is -60 nm. Dose rate is 185.02 e/\u00c5\u00b2/s.",
+          "plan": "Click INTENSITY \"-\" once, check the value and tracker, then repeat in small steps until \"Lab complete\".",
+          "action": {
+            "kind": "click",
+            "x": 99,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY [I] '-' button",
+            "expect": "Intensity value decreases by one detent"
+          },
+          "result": "left-clicked (99,215) x1",
+          "reasoning": "The panel is scrolled up and the INTENSITY row is visible. The \"-\" button is at about (99,215). I'll click it once to learn the step size, then read the result back.",
+          "readouts": {
+            "Intensity (C2)": "21.20 /m",
+            "Defocus": "-60 nm",
+            "Dose rate": "185.02 e/\u00c5\u00b2/s"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 349.9,
+          "frame": "frames/0029_t1_spread_coherence.png",
+          "observation": "The Control panel shows INTENSITY 21.1 /m after one \"-\" click. The tracker still shows \"Step 2 of 2: Spread for coherence\". The readouts show Intensity (C2) 21.15 /m, Defocus -60 nm, Dose rate 108.55 e/\u00c5\u00b2/s.",
+          "plan": "Click \"-\" twice more, check the tracker, and repeat if needed.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 2,
+            "target": "INTENSITY [I] '-' button",
+            "expect": "Intensity decreases further; tracker may show Lab complete"
+          },
+          "result": "left-clicked (106,215) x2",
+          "reasoning": "One click lowered the intensity slightly. The tracker is not yet complete, so I'll continue with small steps. I'll press \"-\" two more times, then check the tracker.",
+          "readouts": {
+            "Intensity (C2)": "21.15 /m",
+            "Defocus": "-60 nm",
+            "Dose rate": "108.55 e/\u00c5\u00b2/s",
+            "INTENSITY": "21.1 /m"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 4,
+          "t": 359.5,
+          "frame": "frames/0030_t1_spread_coherence.png",
+          "observation": "The tracker shows Step 2 of 2, \"Spread for coherence (alpha_s < 0.1 mrad)\", with \"holding 1 / 1 s\". Intensity is 21.05 /m and Defocus is -60 nm. Dose rate is 28.96 e/\u00c5\u00b2/s. \"Lab complete\" is not shown yet, but the hold counter is full, so the tracker may update on the next frame.",
+          "plan": "Wait 2 s and check whether the tracker shows Lab complete. If not, lower INTENSITY by one more click.",
+          "action": {
+            "kind": "wait",
+            "repeat": 1,
+            "seconds": 2.0,
+            "target": "",
+            "expect": "Tracker changes to Lab complete"
+          },
+          "result": "waited 2.0s",
+          "reasoning": "The hold counter is at 1/1 s, so the criterion may be met and only need a refresh. Waiting a moment and re-reading the tracker is safer than lowering intensity further.",
+          "readouts": {
+            "Intensity (C2)": "21.05 /m",
+            "Defocus": "-60 nm",
+            "Dose rate": "28.96 e/\u00c5\u00b2/s",
+            "Magnification": "500000 x",
+            "Acquisition": "1.00 s"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 5,
+          "t": 369.6,
+          "frame": "frames/0031_t1_spread_coherence.png",
+          "observation": "The F8 window shows the TEMTWIN Control screen with \"Lab complete\" in green. Intensity (C2) is 21.05 /m, Defocus is -60 nm, and Dose rate is 28.96 e/\u00c5\u00b2/s. The Control panel shows INTENSITY at 21.0 /m.",
+          "plan": "Mark the step done. Next steps: show the camera image and FFT, then measure the fringe spacing.",
+          "action": {
+            "kind": "step_done",
+            "x": 505,
+            "y": 160,
+            "x2": 940,
+            "y2": 200,
+            "repeat": 1,
+            "target": "Lab complete tracker",
+            "expect": "Step is accepted as complete"
+          },
+          "result": "verified",
+          "reasoning": "The success criteria are met on this screenshot: the tracker reads \"Lab complete\" and Defocus is -60 nm, within the -80 to -40 nm range. All the requested readouts are legible, so the step can be marked done.",
+          "readouts": {
+            "Intensity (C2)": "21.05 /m",
+            "Defocus": "-60 nm",
+            "Dose rate": "28.96 e/\u00c5\u00b2/s",
+            "Magnification": "500000 x",
+            "Acquisition": "1.00 s",
+            "Beam current": "1.89 nA",
+            "Peak dose": "48872.7 e/\u00c5\u00b2"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0033_t1_spread_coherence_end.png",
+      "duration_s": 58.5,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1_view_image_fft",
+      "title": "Show camera image and FFT",
+      "status": "passed",
+      "actions_used": 1,
+      "zooms_used": 0,
+      "readouts": {
+        "Magnification": "500000 x",
+        "Defocus": "-60 nm",
+        "Intensity (C2)": "21.05 /m",
+        "Acquisition": "1.00 s, auto contrast",
+        "FFT": "ON",
+        "Lab tracker": "Lab complete",
+        "Scale bar length": "2 nm",
+        "Description of visible fringes": "No clear lattice fringes; noisy image with a faint diagonal particle edge/dark band",
+        "Description of FFT spots or rings": "Noisy FFT with a short bright diagonal streak near the center; no distinct spots or rings",
+        "FFT [5]": "ON",
+        "INTENSITY": "21.0 /m",
+        "HT": "200 kV",
+        "Instrument controls": "collapsed (arrow pointing right, no controls beneath)",
+        "left panel": "camera image with 2 nm scale bar",
+        "right panel": "FFT with bright streak near center",
+        "status bar": "Acquiring \u00b7 1.00 s \u00b7 auto contrast"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "\"Instrument controls\" is shown with a collapsed triangle (\u25b8) and no controls below it. The left panel shows the image with the \"2 nm\" scale bar, and the right panel shows the FFT. The control panel shows \"FFT [5] ON\". The status bar reads \"Acquiring \u00b7 1.00 s \u00b7 auto contrast\".",
+        "issue": "",
+        "readouts": {
+          "Instrument controls": "collapsed (arrow pointing right, no controls beneath)",
+          "left panel": "camera image with 2 nm scale bar",
+          "right panel": "FFT with bright streak near center",
+          "FFT [5]": "ON",
+          "status bar": "Acquiring \u00b7 1.00 s \u00b7 auto contrast"
+        },
+        "reasoning": "Check that the Control PC window shows the camera image with scale bar on the left and the FFT on the right, and that Instrument controls is collapsed.",
+        "frame": "frames/0036_t1_view_image_fft_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 390.3,
+          "frame": "frames/0034_t1_view_image_fft.png",
+          "observation": "The Control PC window is expanded showing the TEMTWIN Control readouts. \"Lab complete\" is shown. FFT [5] is ON. Defocus -60 nm, Magnification 500000x, Intensity 21.05 /m.",
+          "plan": "Click Instrument controls to collapse, wait, then zoom on the image and FFT to report scale bar, fringes and FFT spots.",
+          "action": {
+            "kind": "click",
+            "x": 561,
+            "y": 114,
+            "repeat": 1,
+            "target": "Instrument controls toggle in PC window",
+            "expect": "Window switches to live camera image on the left and FFT on the right"
+          },
+          "result": "left-clicked (561,114) x1",
+          "reasoning": "I need to collapse \"Instrument controls\" by clicking it so the camera image and FFT are visible. FFT is already ON.",
+          "readouts": {
+            "Magnification": "500000 x",
+            "Defocus": "-60 nm",
+            "Intensity (C2)": "21.05 /m",
+            "Acquisition": "1.00 s",
+            "FFT": "ON",
+            "Lab tracker": "Lab complete"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 398.4,
+          "frame": "frames/0035_t1_view_image_fft.png",
+          "observation": "The Control PC window is collapsed and shows the live camera image on the left with a 2 nm scale bar and the FFT on the right. FFT [5] is ON. The image shows a faint particle edge with noisy contrast and no clear lattice fringes. The FFT shows a bright streak near the center, with no clear spots or rings.",
+          "plan": "Mark the step done, then move on to measuring the fringe spacing.",
+          "action": {
+            "kind": "step_done",
+            "x": 487,
+            "y": 147,
+            "x2": 1289,
+            "y2": 544,
+            "repeat": 1,
+            "target": "Control PC window showing camera image and FFT",
+            "expect": "Step is accepted; camera image with scale bar and FFT are visible"
+          },
+          "result": "verified",
+          "reasoning": "The success criteria are met on this screenshot: Instrument controls is collapsed, and the camera image with scale bar and the FFT are visible. The acquisition is in progress (\"Acquiring\"), but the layout is what the step requires. I can report the values now.",
+          "readouts": {
+            "Scale bar length": "2 nm",
+            "Description of visible fringes": "No clear lattice fringes; noisy image with a faint diagonal particle edge/dark band",
+            "Description of FFT spots or rings": "Noisy FFT with a short bright diagonal streak near the center; no distinct spots or rings",
+            "FFT [5]": "ON",
+            "Acquisition": "1.00 s, auto contrast",
+            "INTENSITY": "21.0 /m",
+            "HT": "200 kV"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0037_t1_view_image_fft_end.png",
+      "duration_s": 27.4,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1_measure_spacing",
+      "title": "Measure the fringe spacing",
+      "status": "passed",
+      "actions_used": 0,
+      "zooms_used": 1,
+      "readouts": {
+        "Scale bar": "2 nm",
+        "Pixel size": "0.040 nm",
+        "Instrument controls": "collapsed (camera and FFT visible)",
+        "FFT appearance": "diagonal edge streak through center, no clear spots",
+        "Measured fringe spacing d (nm)": "none - no lattice fringes visible",
+        "Method used": "FFT inspection and live image inspection; no discrete spots found",
+        "Closest Au reflection": "none identified (cannot compare to {111} 0.235 nm or {200} 0.204 nm)",
+        "window": "Control PC and camera (F8)",
+        "instrument_controls": "collapsed (triangle pointing right)",
+        "camera_image": "visible on left, scale bar 2 nm",
+        "fft": "visible on right",
+        "status": "Acquiring \u00b7 1.00 s \u00b7 auto contrast",
+        "FFT button": "ON"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "\"Control PC and camera (F8)\" window; \"\u25b8 Instrument controls\" header collapsed; \"Acquiring \u00b7 1.00 s \u00b7 auto contrast\"; left panel shows the particle image with \"2 nm\" scale bar; right panel shows the FFT with a streak through the center; the control panel shows \"FFT [5] ON\".",
+        "issue": "",
+        "readouts": {
+          "window": "Control PC and camera (F8)",
+          "instrument_controls": "collapsed (triangle pointing right)",
+          "camera_image": "visible on left, scale bar 2 nm",
+          "fft": "visible on right",
+          "status": "Acquiring \u00b7 1.00 s \u00b7 auto contrast",
+          "FFT button": "ON"
+        },
+        "reasoning": "Check that the Control PC window shows both the camera image and FFT, and that Instrument controls is collapsed.",
+        "frame": "frames/0040_t1_measure_spacing_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 417.9,
+          "frame": "frames/0038_t1_measure_spacing.png",
+          "observation": "The Control PC window shows the live camera image (left) and the FFT (right), with Instrument controls collapsed. The image shows a faceted particle edge with a 2 nm scale bar and no clear periodic fringes. The FFT shows a bright diagonal streak through the center and no obvious paired spots. The last action has not been tested yet, since this is the first action in this step.",
+          "plan": "Zoom on the FFT and the image to look for spots or fringes. If there are none, report no fringes visible and do not invent a value. Then step_done, as the camera and FFT remain visible.",
+          "action": {
+            "kind": "zoom",
+            "x": 892,
+            "y": 147,
+            "x2": 1289,
+            "y2": 544,
+            "repeat": 1,
+            "target": "FFT panel",
+            "expect": "magnified FFT showing whether discrete diffraction spots exist"
+          },
+          "result": "zoom view attached",
+          "reasoning": "I need to check whether the FFT contains real diffraction spots or only an edge streak. The streak passes through the center, which is typical of a sharp particle edge and not a lattice reflection. I will zoom on the FFT to look closely before reporting any value.",
+          "readouts": {
+            "Scale bar": "2 nm",
+            "Pixel size": "0.040 nm",
+            "Instrument controls": "collapsed (camera and FFT visible)",
+            "FFT appearance": "diagonal edge streak through center, no clear spots"
+          },
+          "zoom_frame": "frames/0038_zoom_892_147_1289_544.png"
+        },
+        {
+          "n": 2,
+          "t": 430.9,
+          "frame": "frames/0039_t1_measure_spacing.png",
+          "observation": "The Control PC window shows the live camera image (left) and FFT (right) with Instrument controls collapsed. The image shows a particle edge with noisy texture and no clear lattice fringes. The FFT shows a streak (a line through the center, likely from the edge) but no discrete diffraction spots; the background is noise with a faint central halo.",
+          "plan": "Report that no fringes are visible and finish the step with the camera and FFT still visible.",
+          "action": {
+            "kind": "step_done",
+            "x": 487,
+            "y": 147,
+            "x2": 1289,
+            "y2": 544,
+            "repeat": 1,
+            "target": "Control PC window camera image and FFT",
+            "expect": "Step is complete; camera image and FFT remain visible with Instrument controls collapsed"
+          },
+          "result": "verified",
+          "reasoning": "The zoomed FFT has no discrete spot pairs at a symmetric distance from the center. The only bright feature is a straight streak through the center, which is typical of a sharp particle edge rather than a lattice reflection. Per the instructions, if no fringes are visible, I should report that and describe the FFT without inventing a value. The success criterion (camera and FFT still visible, Instrument controls collapsed) is met on this screenshot.",
+          "readouts": {
+            "Measured fringe spacing d (nm)": "none - no lattice fringes visible",
+            "Method used": "FFT inspection and live image inspection; no discrete spots found",
+            "Closest Au reflection": "none identified (cannot compare to {111} 0.235 nm or {200} 0.204 nm)",
+            "Pixel size": "0.040 nm",
+            "Scale bar": "2 nm"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0041_t1_measure_spacing_end.png",
+      "duration_s": 31.7,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1_session_report",
+      "title": "Verify with the session report",
+      "status": "passed",
+      "actions_used": 2,
+      "zooms_used": 0,
+      "readouts": {
+        "Magnification": "500.0 kx",
+        "HT": "200 kV",
+        "Pixel size": "0.040 nm",
+        "Intensity": "21.0 /m",
+        "Beam current": "1.89 nA",
+        "Goals": "2 / 2",
+        "Peak specimen dose": "51283.6 e/A^2",
+        "Filament wear": "1.31x (1 = at the knee)",
+        "CCD burn": "0.00",
+        "Vacuum OK": "true",
+        "MAG": "500.0 kx",
+        "px": "0.040 nm"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "Window title \"Session report\". Text: \"Goals: 2 / 2\", \"- [x] Scherzer focus (-60 +/- 20 nm)\", \"- [x] Spread for coherence (alpha_s < 0.1 mrad)\", \"Peak specimen dose: 51283.6 e/A^2\", \"Filament wear: 1.31x (1 = at the knee)\", \"CCD burn: 0.00\", \"Vacuum OK: true\".",
+        "issue": "",
+        "readouts": {
+          "Goals": "2 / 2",
+          "Peak specimen dose": "51283.6 e/A^2",
+          "Filament wear": "1.31x (1 = at the knee)",
+          "CCD burn": "0.00",
+          "Vacuum OK": "true"
+        },
+        "reasoning": "Check that the Session report window is visible and read Goals, CCD burn and Vacuum OK from the screenshot and the magnified view.",
+        "frame": "frames/0045_t1_session_report_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 449.7,
+          "frame": "frames/0042_t1_session_report.png",
+          "observation": "Control panel and camera windows are open. The \"?\" button is at the top right (1325,19). No report is open yet.",
+          "plan": "Click \"?\", then click \"Report\", then zoom to read values.",
+          "action": {
+            "kind": "click",
+            "x": 1325,
+            "y": 19,
+            "repeat": 1,
+            "target": "? help button top-right",
+            "expect": "Help overlay with menu bar appears"
+          },
+          "result": "left-clicked (1325,19) x1",
+          "reasoning": "Click the \"?\" button to open the help overlay with the menu bar.",
+          "readouts": {},
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 457.2,
+          "frame": "frames/0043_t1_session_report.png",
+          "observation": "The help overlay menu bar is visible at the top, with the \"Report\" button at about (1198,26). The camera and FFT are visible. No Session report window is open yet.",
+          "plan": "Click Report, then zoom on the report to read the values.",
+          "action": {
+            "kind": "click",
+            "x": 1198,
+            "y": 26,
+            "repeat": 1,
+            "target": "Report button in menu bar",
+            "expect": "Session report window opens"
+          },
+          "result": "left-clicked (1198,26) x1",
+          "reasoning": "The help overlay appeared as expected. Next I click \"Report\" in the menu bar to open the Session report.",
+          "readouts": {
+            "Magnification": "500.0 kx",
+            "HT": "200 kV",
+            "Pixel size": "0.040 nm",
+            "Intensity": "21.0 /m",
+            "Beam current": "1.89 nA"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 465.3,
+          "frame": "frames/0044_t1_session_report.png",
+          "observation": "The Session report window is open and legible. It shows Goals: 2 / 2 with both goals checked, Peak specimen dose 51125.3 e/A^2, Filament wear 1.31x, CCD burn 0.00, Vacuum OK true. The camera image and FFT are also visible.",
+          "plan": "Mark the step done with the Session report as evidence.",
+          "action": {
+            "kind": "step_done",
+            "x": 17,
+            "y": 442,
+            "x2": 375,
+            "y2": 718,
+            "repeat": 1,
+            "target": "Session report window",
+            "expect": "Session report shows Goals 2 / 2, CCD burn 0.00, Vacuum OK true"
+          },
+          "result": "verified",
+          "reasoning": "The last two clicks opened the help overlay and the Session report. The report text matches the success criteria: Goals 2 / 2, CCD burn 0.00, Vacuum OK true. I have read all the required values, so the step can be completed.",
+          "readouts": {
+            "Goals": "2 / 2",
+            "Peak specimen dose": "51125.3 e/A^2",
+            "Filament wear": "1.31x",
+            "CCD burn": "0.00",
+            "Vacuum OK": "true",
+            "MAG": "500.0 kx",
+            "px": "0.040 nm",
+            "HT": "200 kV",
+            "Intensity": "21.0 /m"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0046_t1_session_report_end.png",
+      "duration_s": 31.7,
+      "note": "",
+      "asks": []
+    }
+  ],
+  "report_markdown": "# Run Report: Task 1 \u2013 Au lattice fringe spacing at Scherzer focus\n\n## Summary\n- **Overall status:** The tracker and session report are satisfied, but the **scientific objective was not achieved**. All 6 steps were marked \"passed\" and the lab tracker reached \"Lab complete\" (Goals 2/2). However, **no fringe spacing was measured**: no lattice fringes or FFT spots were visible, so no value in nm can be reported.\n- **Key final settings:** MAG 500 kx (pixel size 0.040 nm), defocus -60 nm, intensity (C2) \u2248 21.05 /m (panel 21.0 /m), HT 200 kV, beam current 1.89 nA, acquisition 1.00 s with auto contrast, FFT ON.\n\n## Step-by-step results\n1. **t1_setup_ui (passed, 1 action):** Control panel (F7) and Control PC window (F8) were open. Initial state: 500 kx, defocus 0 nm, C2 21.20 /m. One click on the help button was used; the help overlay was not visible afterwards.\n2. **t1_scherzer_focus (passed, 3 actions):** The FOCUS \"-\" button was clicked 12 times in total (1 + 11). Defocus was verified at -60.0 nm in both the panel and TEMTWIN Control. The tracker advanced to Step 2 of 2.\n3. **t1_spread_coherence (passed, 4 actions):** Scrolled the control panel and lowered INTENSITY with 3 \"-\" clicks. C2 went from 21.20 to 21.05 /m, and the dose rate fell from 185.02 to 28.96 e/\u00c5\u00b2/s. The tracker showed \"Lab complete\".\n4. **t1_view_image_fft (passed, 1 action):** The Instrument controls section was collapsed so the camera image (2 nm scale bar) and FFT are visible. Observed: a noisy image with a faint diagonal particle edge or dark band, and an FFT with a short diagonal streak near the center, with no distinct spots or rings.\n5. **t1_measure_spacing (passed, 0 actions):** Inspected the FFT (zoom) and the live image. **Measured d: none.** No discrete spots were found, so no comparison to Au {111} (0.235 nm) or {200} (0.204 nm) was possible. The step was marked passed by the verifier, which only confirmed that the image and FFT were visible.\n6. **t1_session_report (passed, 2 actions):** The Session report showed Goals 2/2 (Scherzer focus and spread for coherence both checked). One help-button click and one Report-button click were used.\n\n## Instrument state & safety\n- **Dose:** Peak specimen dose 51283.6 e/\u00c5\u00b2 (up from 34833.2 at setup and 48872.7 after spreading). The dose rate was reduced from 185.02 to 28.96 e/\u00c5\u00b2/s, and the beam stayed spread afterwards.\n- **Filament wear:** 1.31x (1 = at the knee), i.e. past the knee. Filament and HT settings were not changed.\n- **CCD:** Burn 0.00; no saturation or burn alerts were recorded.\n- **Vacuum:** OK (true).\n- **Constraints:** There is no record of changes to MAG, apertures, stage, FILAMENT, HT or gun controls, and no ask_user was needed. The record does not show whether each control was changed strictly one at a time with read-back after each increment. The 11-click focus batch and 2-click intensity batch were not read back individually.\n\n## Observations and recommendations\n- **The measurement is missing.** The tracker and report only check focus and coherence, so \"Lab complete\" does not show that fringes were resolved. The deliverable (fringe spacing in nm) should be treated as **not obtained**.\n- **Possible causes (not confirmed by the records):** the particle may not be on a zone axis, the field of view may lack a crystalline region, or the image may need more signal or a different area. Intensity was reduced only slightly (21.20 \u2192 21.05 /m), and the dose rate (28.96 e/\u00c5\u00b2/s) with 1 s acquisition gives a noisy image.\n- **Recommendations:**\n  - Ask the supervisor for permission to adjust stage or image shift, apertures or exposure to find an oriented crystalline particle. These were off-limits under the current constraints.\n  - Re-run the measurement once fringes are visible. Use the FFT spot distance from the center (d = 1/g) and cross-check against 0.235 / 0.204 nm.\n  - Note the filament wear of 1.31x for the operator, and avoid unnecessary beam time.\n  - Consider tightening the verifier for step 5 so it requires a reported value, not just visible panels.",
+  "run_dir": "/home/leonid/Schreibtisch/MaterialScience/Microscopy/AgentMicroscope/runs/20261217-234517",
+  "duration_s": 236.7,
+  "lm_calls": 25,
+  "cost_usd": 0.5124788
+}

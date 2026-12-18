@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 import dspy
+from PIL import ImageChops, ImageStat
 
 from .env import TEMTwinEnv
 from .live import EventBus, StopRequested
@@ -19,6 +20,130 @@ from .signatures import Action, OperateStep, VerifyStep, WriteReport
 BLOCKED_KEYS = {"f5", "f10", "control+r", "ctrl+r", "control+w", "ctrl+w", "alt+f4", "control+shift+r"}
 MAX_ZOOMS_PER_STEP = 8
 MAX_ASKS_PER_STEP = 3
+
+# Repetition guard. Calibrated on stored runs: passing steps repeat one control at most 4 times in a row (learn the
+# step size, then press in groups); the failures repeated a toggle 6 times and EXPOSURE + 5 times.
+REPEAT_WARN = 3        # identical actions in a row: ask the operator to check its progress
+REPEAT_MAX = 5         # the 5th identical action in a row is refused
+NO_EFFECT = 0.002      # mean |change| of a 168x105 grey thumbnail below which an action changed nothing visible
+TOGGLE_MIN, TOGGLE_RATIO = 0.05, 0.3   # big change, yet the screen is back where it was two actions ago
+
+
+def _thumb(img):
+    return img.convert("L").resize((168, 105))
+
+
+def _diff(a, b) -> float:
+    return ImageStat.Stat(ImageChops.difference(a, b)).mean[0] / 255.0
+
+
+def _signature(a: Action):
+    """What makes two actions 'the same' (repeat count ignored; coordinates to within ~12 px)."""
+    if a.kind in ("click", "double_click", "right_click", "scroll", "move"):
+        return (a.kind, round((a.x or 0) / 12), round((a.y or 0) / 12))
+    if a.kind == "drag":
+        return (a.kind, round((a.x or 0) / 12), round((a.y or 0) / 12), round((a.x2 or 0) / 12), round((a.y2 or 0) / 12))
+    if a.kind in ("key", "type"):
+        return (a.kind, (a.key or a.text or "").lower())
+    return None                    # zoom, wait, step_done, ask_user: inspection, never "repeated"
+
+
+class RepeatGuard:
+    """Notices an operator stuck on one action within a step.
+
+    For every executed action it measures, on the next screenshot, how much the screen changed (d1) and whether the
+    screen is back to the state before the previous action (d2: a toggle undoing itself). Rules:
+      * no effect: the same action twice with no visible change -> the third is refused;
+      * toggling:  the same action keeps flipping the screen between two states (twice) -> the next is refused;
+      * count:     REPEAT_WARN identical actions -> a warning; the REPEAT_MAX-th identical action is refused.
+    Inspection actions (zoom, wait, step_done, ask_user) neither count nor break a streak."""
+
+    def __init__(self):
+        self.acts: list[dict] = []
+        self.warned: set = set()
+
+    def observe(self, thumb):
+        if self.acts and self.acts[-1]["d1"] is None:
+            last = self.acts[-1]
+            last["d1"] = _diff(thumb, last["before"])
+            if len(self.acts) >= 2:
+                last["d2"] = _diff(thumb, self.acts[-2]["before"])
+
+    def record(self, a: Action, thumb_before):
+        sig = _signature(a)
+        if sig is not None:
+            self.acts.append(dict(sig=sig, desc=f"{_fmt_action(a)} on '{a.target}'", before=thumb_before, d1=None,
+                                  d2=None, start=len(self.acts)))
+
+    def _run(self, sig=None):
+        if not self.acts:
+            return []
+        sig = sig or self.acts[-1]["sig"]
+        run = []
+        for e in reversed(self.acts):
+            if e["sig"] != sig:
+                break
+            run.append(e)
+        return run[::-1]
+
+    @staticmethod
+    def _toggles(run):
+        return sum(1 for e in run[1:] if e["d1"] is not None and e["d2"] is not None
+                   and e["d1"] > TOGGLE_MIN and e["d2"] < TOGGLE_RATIO * e["d1"])
+
+    def check(self, a: Action) -> str | None:
+        """Reason to refuse `a`, or None."""
+        sig = _signature(a)
+        if sig is None or not self.acts or self.acts[-1]["sig"] != sig:
+            return None
+        run, n = self._run(sig), len(self._run(sig))
+        desc = run[-1]["desc"]
+        if n >= 2 and all(e["d1"] is not None and e["d1"] < NO_EFFECT for e in run[-2:]):
+            return (f"REFUSED: {desc} was done twice with no visible change on screen. It misses its target or "
+                    f"the control is at its limit: re-aim (zoom first), use another control, or use step_failed.")
+        if self._toggles(run) >= 2:
+            return (f"REFUSED: {desc} keeps flipping the screen between the same two states. You cannot see both at "
+                    f"once: decide which state this step needs, read and record what you need in the other state "
+                    f"(put values in `readouts`), and switch only once.")
+        if a.kind in ("scroll", "move") and run[-1]["d1"] is not None and run[-1]["d1"] >= NO_EFFECT:
+            return None            # scrolling through a long panel that keeps changing is exploration, not a repeat
+        if n >= REPEAT_MAX - 1:
+            return (f"REFUSED: {desc} {n} times in a row without reaching the goal. Change approach: another "
+                    f"control or direction, re-read the instruction and the UI guide, ask_user, or step_failed.")
+        return None
+
+    def warning(self) -> str | None:
+        """A one-time hint after the latest observation, or None."""
+        run = self._run()
+        if not run:
+            return None
+        key, n, desc = run[0]["start"], len(run), run[-1]["desc"]
+        last = run[-1]
+        if last["d1"] is not None and last["d1"] < NO_EFFECT and (key, "noeffect", n) not in self.warned:
+            self.warned.add((key, "noeffect", n))
+            return (f"Note: your last action ({desc}) changed nothing visible on screen. It probably missed its "
+                    f"target or the control is at its limit: re-aim (zoom first) rather than repeating it.")
+        if self._toggles(run) >= 1 and (key, "toggle") not in self.warned:
+            self.warned.add((key, "toggle"))
+            return (f"Note: {desc} toggles the screen between two states (two presses brought it back). You cannot "
+                    f"see both states at once: read and record values in one state, then switch once.")
+        if n >= REPEAT_WARN and run[-1]["sig"][0] not in ("scroll", "move") and (key, "count") not in self.warned:
+            self.warned.add((key, "count"))
+            return (f"Note: you have done {desc} {n} times in a row. Before doing it again, check against the success "
+                    f"criterion whether the last ones brought you closer. If not, change approach (another control "
+                    f"or direction, a different step size, re-read the UI guide, ask_user or step_failed). "
+                    f"A {REPEAT_MAX}th identical action in a row is refused.")
+        return None
+
+
+def _norm(s: str) -> str:
+    return "".join(ch for ch in s.lower() if ch.isalnum())
+
+
+def missing_readouts(required: list[str], readouts: dict) -> list[str]:
+    """Required readout names not reported (a name matches a reported key if either contains the other)."""
+    have = [_norm(k) for k, v in readouts.items() if str(v).strip()]
+    return [r for r in required if not any(_norm(r) in h or h in _norm(r) for h in have if h)]
 HISTORY_WINDOW = 14
 
 
@@ -202,7 +327,7 @@ class TEMOperatorAgent(dspy.Module):
                    evidence_frame=self._rel(self.env.last.zoom_path) if evidence_img is not None else None)
         with self._ctx(self.verifier_lm):
             v = self.check(
-                step=step.brief(), success_criteria=step.success, operator_claim=claim,
+                step=step.brief(with_record=False), success_criteria=step.success, operator_claim=claim,
                 screenshot=dspy.Image(obs.annotated),
                 evidence_view=dspy.Image(evidence_img) if evidence_img is not None else None,
             )
@@ -221,6 +346,7 @@ class TEMOperatorAgent(dspy.Module):
         history: list[str] = []
         feedback = ""
         zoom_img, zoom_box = None, "none"
+        guard = RepeatGuard()
         self.current_step = step.id
         self._emit("step_start", step=step.id, title=step.title, instruction=step.instruction.strip(),
                    success=step.success.strip(), max_actions=step.max_actions)
@@ -231,6 +357,12 @@ class TEMOperatorAgent(dspy.Module):
             if note:
                 feedback = (feedback + " " + note).strip()
             obs = self.env.observe(tag=step.id)
+            thumb = _thumb(obs.image)
+            guard.observe(thumb)
+            hint = guard.warning()
+            if hint:
+                feedback = (feedback + " " + hint).strip()
+                self._emit("guard", step=step.id, text=hint)
             self.current_role = "operator"
             self._emit("thinking", role="operator", step=step.id, frame=self._rel(obs.path),
                        zoom_frame=self._rel(self.env.last_zoom_path) if zoom_img is not None else None)
@@ -274,6 +406,13 @@ class TEMOperatorAgent(dspy.Module):
                     except (ValueError, TypeError) as e:
                         result = f"zoom error: {e}"
                         feedback = result
+            elif a.kind == "step_done" and missing_readouts(step.record, rec.readouts):
+                miss = missing_readouts(step.record, rec.readouts)
+                result = "refused: required readouts not reported: " + ", ".join(miss)
+                feedback = (f"step_done refused: this step must report {', '.join(miss)} in `readouts`. Bring the "
+                            f"window state where they are legible, read them, report them in `readouts`, then return "
+                            f"to the state the success criterion needs.")
+                rec.actions_used += 1
             elif a.kind == "step_done":
                 if step.hold_s:
                     self.env.wait(step.hold_s)
@@ -314,12 +453,17 @@ class TEMOperatorAgent(dspy.Module):
             elif a.kind == "step_failed":
                 rec.status, result = "failed", "operator gave up"
                 rec.note = pred.observation
+            elif (why := guard.check(a)):
+                result, feedback = why, why
+                rec.actions_used += 1      # refusals consume budget so a stuck operator still terminates
+                self._emit("guard", step=step.id, text=why)
             else:
                 try:
                     result = execute(self.env, a)
                 except (ValueError, TypeError) as e:
                     result = f"ERROR: {e}"
                     feedback = f"Action rejected by the harness: {e}"
+                guard.record(a, thumb)
                 rec.actions_used += 1
                 self.env.settle()
 

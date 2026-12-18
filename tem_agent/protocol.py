@@ -26,9 +26,15 @@ class Step:
     max_actions: int = 12
     verify: bool = True
     critical: bool = False
+    record: list[str] = field(default_factory=list)   # readouts the operator must report (step output, not
+                                                      # judged on screen by the verifier)
 
-    def brief(self) -> str:
-        return f"[{self.id}] {self.title}\nInstruction: {self.instruction.strip()}"
+    def brief(self, with_record: bool = True) -> str:
+        text = f"[{self.id}] {self.title}\nInstruction: {self.instruction.strip()}"
+        if with_record and self.record:
+            text += ("\nReport these values in `readouts` while they are legible (the harness checks this before "
+                     "step_done; they need not be on screen at the end): " + ", ".join(self.record))
+        return text
 
 
 @dataclass
@@ -116,7 +122,7 @@ def load_examples(folder: str | Path | None, limit_chars: int = 9000) -> str:
         for s in pr.steps:
             lines.append(f"- id: {s.id} | title: {s.title} | hold_s: {s.hold_s} | max_actions: {s.max_actions} | "
                          f"critical: {s.critical} | verify: {s.verify}\n  instruction: {s.instruction.strip()}\n"
-                         f"  success: {s.success.strip()}")
+                         f"  success: {s.success.strip()}" + (f"\n  record: {', '.join(s.record)}" if s.record else ""))
         parts.append("\n".join(lines))
     text = "\n\n".join(parts) or "(no examples)"
     return text[:limit_chars]

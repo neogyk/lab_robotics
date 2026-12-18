@@ -1,0 +1,123 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 1: Image an Au nanoparticle and measure its shape'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: 'Obtain a focused, low-dose TEM image of an Au nanoparticle with the whole particle in view. From the
+  camera image and its scale bar, report the outline (faceted or round), number of visible facets, approximate length,
+  width and aspect ratio. Verification: the camera image with scale bar is on screen with the readouts recorded,
+  and the session report shows CCD burn 0.'
+constraints:
+- 'Do not touch FILAMENT, HT, GUN TILT/SHIFT, apertures or the stage: only focus, intensity and magnification are
+  changed.'
+- 'Do not leave the beam converged on the specimen longer than needed: spread it before long viewing.'
+- Dimensions are estimates from the on-screen scale bar; state the uncertainty and do not invent values that cannot
+  be seen.
+steps:
+- id: t1_setup_ui
+  title: Check the operator UI and record the starting state
+  instruction: Make sure the Control panel (F7) and the Control PC window (F8) are open and that "Instrument controls"
+    is expanded so the TEMTWIN Control readouts are visible. If they already are, only read the values.
+  success: The TEMTWIN Control screen shows the lab tracker (Step 1 of 2) and readouts including Magnification,
+    Defocus and Intensity (C2); the Control panel is visible with knob rows.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: true
+  record:
+  - Magnification
+  - Defocus
+  - Intensity (C2)
+  - Acquisition
+  - Beam current
+  - Dose rate
+  - Peak dose
+- id: t1_scherzer_focus
+  title: Set Scherzer defocus
+  instruction: In the Control panel use the FOCUS [F] "-" button (visible in the lower rows; scroll the panel if
+    needed). Press once to learn the step size, then press the remaining number of times to reach about -60 nm (acceptable
+    window -80 to -40 nm). Read the Defocus readout back.
+  success: The Defocus readout (TEMTWIN Control or the FOCUS row) is between -80 nm and -40 nm.
+  hold_s: 3.0
+  max_actions: 16
+  verify: true
+  critical: true
+  record:
+  - Defocus
+- id: t1_spread_beam
+  title: Spread the beam to lower the dose
+  instruction: Scroll the Control panel up to the INTENSITY [I] row. Press "-" in small steps (about 3 clicks at
+    a time) and read the lab tracker and Intensity (C2) after each batch. Stop when the tracker shows "Lab complete".
+    Do not change FOCUS. You may lengthen EXPOSURE [E] with "+" up to about 2-4 s if the image gets too dim.
+  success: The lab tracker in TEMTWIN Control shows "Lab complete" and the Defocus readout is still between -80
+    and -40 nm.
+  hold_s: 2.0
+  max_actions: 20
+  verify: true
+  critical: false
+  record:
+  - Intensity (C2)
+  - Dose rate
+  - Defocus
+- id: t1_view_image
+  title: Show the live camera image
+  instruction: 'Click "Instrument controls" in the PC window once to collapse it so the live camera image and its
+    FFT are shown. Zoom on the image. Describe what is visible: is an Au particle seen, and is it entirely inside
+    the field of view? Note the scale bar value.'
+  success: The Control PC window shows the live camera image with its scale bar and the FFT (Instrument controls
+    collapsed).
+  hold_s: 2.0
+  max_actions: 8
+  verify: true
+  critical: true
+  record:
+  - Scale bar
+  - Particle visible (yes/no)
+  - Whole particle in field of view (yes/no)
+- id: t1_fit_particle
+  title: Fit the whole particle in the field of view
+  instruction: Skip this step if the whole particle is already in view. Otherwise use the MAG / CAM L [M] "-" button
+    in the Control panel, one click at a time (press once to learn the step), checking the camera image after each
+    click, until the whole particle outline is visible with some background around it. Do not go lower than needed.
+    Keep the F8 window collapsed so the image stays visible.
+  success: The camera image in the PC window is visible with its scale bar, and the whole particle outline is inside
+    the frame (or the particle is already fully in view at the current magnification).
+  hold_s: 2.0
+  max_actions: 16
+  verify: true
+  critical: false
+  record:
+  - MAG / CAM L
+  - Scale bar
+- id: t1_measure_shape
+  title: Describe and measure the particle shape
+  instruction: 'Zoom on the camera image. Describe the outline: faceted with straight edges and corners, or rounded;
+    the approximate number of facets or sides; any lattice fringes. Estimate the longest dimension and the perpendicular
+    width by comparing with the scale bar, and compute the aspect ratio. State the uncertainty. Do not change any
+    control in this step.'
+  success: The camera image with scale bar is still visible in the PC window, with no alerts such as Camera saturated
+    or CCD BURN.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Outline shape
+  - Number of facets
+  - Length (nm)
+  - Width (nm)
+  - Aspect ratio
+  - Scale bar
+- id: t1_session_report
+  title: Verify with the session report
+  instruction: Click the "?" button in the top-right corner, then click "Report" in the menu bar. Read Goals, Peak
+    specimen dose, CCD burn and Vacuum OK. Zoom if the text is small.
+  success: A "Session report" window is visible showing CCD burn 0 and Vacuum OK true.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Goals
+  - Peak specimen dose
+  - CCD burn
+  - Vacuum OK

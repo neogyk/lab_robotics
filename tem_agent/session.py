@@ -40,9 +40,11 @@ YES_WORDS = ("y", "yes", "allow", "ok", "approve", "ja")
 
 
 class TaskPlanner(dspy.Module):
-    def __init__(self, examples: str = "(no examples)"):
+    def __init__(self, examples: str = "(no examples)", auto_survey: bool = True):
         super().__init__()
         self.examples = examples
+        self.auto_survey = auto_survey          # full read-only survey before the first plan of the session
+        self.survey_notes: list[str] = []      # findings of read-only instrument surveys, kept for the whole session
         self.plan = dspy.ChainOfThought(PlanTask)
 
     def forward(self, request: str, instrument: Instrument, session_history: str, screenshot,
@@ -53,6 +55,7 @@ class TaskPlanner(dspy.Module):
                          constraints="\n".join(constraints) or "(none)", example_protocols=self.examples,
                          session_history=session_history or "(nothing yet)",
                          previous_attempts="\n\n".join(previous_attempts or []) or "(first attempt)",
+                         instrument_survey="\n\n".join(self.survey_notes[-4:]) or "(no survey yet)",
                          screenshot=screenshot)
 
 
@@ -71,7 +74,8 @@ def plan_to_protocol(pred, instrument: Instrument, n: int, request: str, rnd: in
         steps.append(Step(id=sid, title=s.title, instruction=s.instruction, success=s.success,
                           hold_s=max(0.0, min(float(s.hold_s or 0), 30.0)),
                           max_actions=max(4, min(int(s.max_actions or 12), 30)),
-                          verify=bool(s.verify), critical=bool(s.critical)))
+                          verify=bool(s.verify), critical=bool(s.critical),
+                          record=[r for r in (getattr(s, "record", None) or []) if str(r).strip()]))
     name = (getattr(pred, "name", "") or "").strip() or request[:80]
     label = f"Task {n}" + (f" (refinement {rnd}/{rounds})" if rnd else "")
     proto = Protocol(name=f"{label}: {name}", objective=pred.objective or request, steps=steps,
@@ -100,6 +104,8 @@ def failure_digest(proto: Protocol, result: RunResult, rnd: int, limit: int = 60
         if st and r.status != "passed":
             lines.append(f"  instruction was: {st.instruction.strip()[:400]}")
             lines.append(f"  success was: {st.success.strip()[:300]}")
+            if st.record:
+                lines.append(f"  values to report were: {', '.join(st.record)}")
         if r.status != "passed":
             if r.verifier.get("issue"):
                 lines.append(f"  verifier issue: {r.verifier['issue'][:400]}")
@@ -116,6 +122,47 @@ def failure_digest(proto: Protocol, result: RunResult, rnd: int, limit: int = 60
         if r.readouts:
             lines.append(f"  readouts: {json.dumps(r.readouts)[:300]}")
     return "\n".join(lines)[:limit]
+
+
+def load_failed_run(run_json: str | Path, instrument=None) -> tuple[str, list[str]]:
+    """A stored run (runs/<ts>/run_taskNN.json, or run.json of a --protocol run) -> (request, [failure digest]).
+
+    Used by --refine-from: the planner gets the same failure analysis as an in-session refinement round."""
+    from .agent import ActionLog, StepRecord
+    path = Path(run_json)
+    d = json.loads(path.read_text())
+    m = re.search(r"task(\d+)", path.stem)
+    proto_file = path.with_name(f"protocol_task{m.group(1)}.yaml") if m else None
+    if proto_file and proto_file.exists():
+        proto = Protocol.load(proto_file)
+    else:                          # a --protocol run: protocol only known by name -> rebuild the steps from the json
+        proto = Protocol(name=d.get("protocol", "?"))
+    if instrument is not None:
+        proto = proto.with_instrument(instrument)
+    steps = []
+    for s in d.get("steps", []):
+        log = [ActionLog(**{k: v for k, v in a.items() if k in ActionLog.__dataclass_fields__}) for a in s.get("log", [])]
+        kw = {k: v for k, v in s.items() if k in StepRecord.__dataclass_fields__ and k != "log"}
+        steps.append(StepRecord(log=log, **kw))
+    result = RunResult(protocol=d.get("protocol", proto.name), passed=bool(d.get("passed")), steps=steps,
+                       duration_s=d.get("duration_s", 0.0))
+    request = ""
+    trace = path.with_name("trace.jsonl")
+    if m and trace.exists():
+        for line in trace.read_text().splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if e.get("kind") == "plan" and e.get("task") == int(m.group(1)) and e.get("request"):
+                request = e["request"]
+    goal = f"Complete the protocol '{proto.name}'. Objective: {proto.objective.strip()}"
+    if request:
+        goal += f"\n(The operator's original request was: {request})"
+    digest = failure_digest(proto, result, 0) + (
+        "\nNOTE: that attempt ran in an EARLIER session. The instrument has since been restarted: it is in its "
+        "initial state now, not where that attempt left it. Plan from the current screenshot.")
+    return goal, [digest]
 
 
 def _stopped_by_user(result: RunResult) -> bool:
@@ -163,8 +210,55 @@ def _emit_plan(agent: TEMOperatorAgent, n: int, text: str, pred, proto: Protocol
                 task_constraints=[c for c in (getattr(pred, "task_constraints", None) or [])],
                 waivers=waivers,
                 steps=[{"id": s.id, "title": s.title, "instruction": s.instruction, "success": s.success,
-                        "max_actions": s.max_actions, "hold_s": s.hold_s, "critical": s.critical}
+                        "max_actions": s.max_actions, "hold_s": s.hold_s, "critical": s.critical, "record": s.record}
                        for s in proto.steps])
+
+
+MAX_SURVEYS_PER_PLAN = 2
+SURVEY_ACTIONS = 24
+FULL_SURVEY_ACTIONS = 45
+FULL_SURVEY = (
+    "a COMPLETE inventory of the instrument UI before any planning. Open every window the UI guide names (and any "
+    "other window, menu or panel you discover), and scroll each panel and list from top to bottom until its end, so "
+    "that no knob row, button, mode switch, aperture, detector or readout is missed. Expand and collapse sections to "
+    "see both states, and note which window states exclude each other. Report each control with its current value "
+    "and its kind (+/- knob, toggle, LED, mode button, readout, alert), and say which window it is in. Finish with "
+    "the windows open that show the knob rows and the main readouts.")
+
+
+def _run_survey(agent: TEMOperatorAgent, instrument: Instrument, n: int, sfx: str, what: str,
+                run_dir: Path, k: int, max_actions: int = SURVEY_ACTIONS) -> str:
+    """A read-only exploration of the UI requested by the planner; returns its findings as text."""
+    step = Step(id=f"t{n}_survey{k}", title="Survey the instrument controls (read-only)",
+                instruction=(f"Explore the instrument UI to find out which controls and readouts are available. The "
+                             f"planner wants to know: {what.strip()}\nOpen or bring forward the windows you need, "
+                             f"expand/collapse panels, scroll through all knob rows and menus, hover and zoom to read "
+                             f"labels. In `readouts` report every control, mode, button, LED and readout you find, "
+                             f"with its current value (key = its label). Do NOT change any instrument setting. "
+                             f"When you have covered what the planner asked for, use step_done."),
+                success="(survey step: not verified)", max_actions=max_actions, verify=False)
+    proto = Protocol(name=f"Task {n}: survey of the instrument UI", objective="Read-only survey for the planner.",
+                     steps=[step]).with_instrument(instrument)
+    proto.constraints = list(proto.constraints) + [
+        "SURVEY: do not change any instrument setting (no knob +/-, no mode or aperture changes, no stage or beam "
+        "changes); only open/close windows, expand/collapse panels, scroll, hover, zoom."]
+    agent.protocol = proto
+    result = agent()
+    rec = result.steps[0] if result.steps else None
+    lines = [f"SURVEY {k} (task {n}) asked: {what.strip()}"]
+    if rec:
+        readouts = {}
+        for a in rec.log:
+            readouts.update(a.readouts or {})
+        readouts.update(rec.readouts or {})
+        if readouts:
+            lines.append("found controls/readouts: " + json.dumps(readouts, ensure_ascii=False)[:3000])
+        seen = [a.observation.strip() for a in rec.log if a.observation]
+        for i, o in enumerate(seen[-10:], 1):
+            lines.append(f"saw {i}: {o[:300]}")
+        lines.append(f"(survey {rec.status}, {rec.actions_used} actions)")
+    (run_dir / f"survey_{sfx}_{k}.txt").write_text("\n".join(lines))
+    return "\n".join(lines)
 
 
 def _plan_and_run(agent: TEMOperatorAgent, planner: TaskPlanner, planner_lm, instrument: Instrument,
@@ -175,7 +269,22 @@ def _plan_and_run(agent: TEMOperatorAgent, planner: TaskPlanner, planner_lm, ins
     sfx = f"task{n:02d}" + (f"_r{rnd}" if rnd else "")
     tag = f"task {n}" + (f" · refinement {rnd}/{rounds}" if rnd else "")
     denied: list[str] = []
-    for attempt in range(2):  # second attempt only after the supervisor denied a waiver
+    surveys = 0
+    attempt = 0
+    if planner.auto_survey and not planner.survey_notes:   # observe the whole instrument before the first plan
+        agent._emit("plan", task=n, round=rnd, rounds=rounds, request=text, frame=None, reasoning="",
+                    name="Full survey before planning", steps=[], survey=FULL_SURVEY,
+                    reply="Before the first plan of this session the operator surveys the whole instrument UI "
+                          "(read-only), so the planner knows every available control.")
+        agent.log(f"\n== Task {n}: full read-only survey of the instrument before planning")
+        try:
+            planner.survey_notes.append(_run_survey(agent, instrument, n, sfx, FULL_SURVEY, run_dir, 0,
+                                                    max_actions=FULL_SURVEY_ACTIONS))
+        except StopRequested:
+            history.append("SUPERVISOR: stopped the task during the survey")
+            return None
+        history.append(f"SURVEY: full instrument survey done ({tag})")
+    while attempt < 2:  # second attempt only after the supervisor denied a waiver
         agent.current_role, agent.current_step = "planner", None
         agent._emit("thinking", role="planner", step=tag, frame=None)
         obs = agent.env.observe(tag=f"{sfx}_plan")
@@ -192,6 +301,23 @@ def _plan_and_run(agent: TEMOperatorAgent, planner: TaskPlanner, planner_lm, ins
                         steps=[], frame=frame)
             history.append(f"PLANNER: planning failed ({e})")
             return None
+        survey_req = (getattr(pred, "survey_request", "") or "").strip()
+        if survey_req and surveys < MAX_SURVEYS_PER_PLAN:
+            surveys += 1
+            agent._emit("plan", task=n, round=rnd, rounds=rounds, request=text, frame=frame,
+                        reasoning=getattr(pred, "reasoning", ""), name="Survey before planning",
+                        reply=f"Before planning I want to see the instrument's controls: {survey_req}",
+                        steps=[], survey=survey_req)
+            history.append(f"PLANNER ({tag}): survey first: {survey_req}")
+            agent.log(f"\n== Task {n}: planner requests a read-only survey: {survey_req}")
+            try:
+                findings = _run_survey(agent, instrument, n, sfx, survey_req, run_dir, surveys)
+            except StopRequested:
+                history.append("SUPERVISOR: stopped the task during the survey")
+                return None
+            planner.survey_notes.append(findings)
+            history.append(f"SURVEY done ({tag})")
+            continue  # plan again with the findings
         proto = plan_to_protocol(pred, instrument, n, text, rnd, rounds)
         for w in waived:  # waivers already granted for this task hold in every round
             proto.waive(w)
@@ -233,6 +359,7 @@ def _plan_and_run(agent: TEMOperatorAgent, planner: TaskPlanner, planner_lm, ins
                 agent.log("   the plan still needs a denied constraint: task not run")
                 agent._emit("plan_rejected", task=n, reason="needs a constraint the supervisor did not allow")
                 return None
+            attempt += 1
             continue  # re-plan within the constraints
         break
 

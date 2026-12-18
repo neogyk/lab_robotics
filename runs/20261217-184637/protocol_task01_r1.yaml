@@ -1,0 +1,117 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 1 (refinement 1/2): Au SAED pattern: bring out rings/spots, read camera length and radii'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: 'Obtain a visible selected-area diffraction pattern (rings or spots) of the Au specimen on the live camera
+  image in DIFF mode. There must be no saturation or CCD BURN alert. Read the camera length and the relative ring
+  or spot radii for indexing against the Au fcc ratios 1 : 1.155 : 1.633 : 1.915 (d111 = 0.235 nm). Verification
+  is the live image showing the pattern and a Session report with CCD burn 0 and Vacuum OK.'
+constraints:
+- Do not touch FILAMENT, HT, GUN TILT/SHIFT or SPOT.
+- Do not remove the SA aperture or leave DIFF mode while working; do not move the stage.
+- Raise EXPOSURE only one small step at a time and lower it at once if a saturation or CCD BURN alert appears.
+- Do not increase beam intensity (INTENSITY) beyond its present value; only keep or spread the beam.
+steps:
+- id: t1r1_setup_ui
+  title: Open the Control panel and PC window
+  instruction: Press F7 to open the Control panel and F8 to open the Control PC and camera window (skip any that
+    is already open). In the PC window click "Instrument controls" so it is expanded and the TEMTWIN Control readouts
+    are visible.
+  success: The Control panel with its -/+ rows is visible, and the PC window shows the TEMTWIN Control readouts
+    (Magnification / camera length, Acquisition, Mode).
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: true
+  record:
+  - Mode
+  - Magnification
+  - Acquisition
+  - Intensity (C2)
+- id: t1r1_check_diff_state
+  title: Confirm DIFF mode and SA aperture
+  instruction: On the expanded TEMTWIN Control readouts, read the Mode and the aperture readout. If DIFF is not
+    lit (the DIFF button on the left console has no green LED), click DIFF once. If the SA aperture is not in, click
+    SA AP once. Do not change anything else. Read back the camera length.
+  success: TEMTWIN Control shows a diffraction Mode (not 'TEM image') and the SA aperture inserted (SA AP 100 nm).
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: true
+  record:
+  - Mode
+  - Camera length
+  - Obj/SA aperture
+  - Exposure
+- id: t1r1_camera_length
+  title: Lengthen the camera length
+  instruction: In the Control panel (scroll to the MAG / CAM L [M] row) press "+" once to learn the step size and
+    watch the camera length change. Then keep pressing "+" a few at a time until the camera length is about 600-1000
+    mm (the largest is fine if smaller steps do not reach it), so rings spread away from the central beam. Read
+    the value back on the MAG / CAM L row.
+  success: The MAG / CAM L row of the Control panel shows a camera length of at least 500 mm.
+  hold_s: 1.0
+  max_actions: 14
+  verify: true
+  critical: false
+  record:
+  - Camera length
+- id: t1r1_raise_exposure
+  title: Collapse to the live image and bring out the faint pattern
+  instruction: Click "Instrument controls" once to collapse it so the live camera image and FFT are shown. Press
+    EXPOSURE [E] "+" in the Control panel ONE step at a time (about 3 steps, then 3 more) and look at the live image
+    after each step. Stop when faint rings or spots are visible around the central spot. If 'Camera saturated' or
+    'CCD BURN' appears, press EXPOSURE "-" or INTENSITY [I] "-" at once. If the central spot is saturated but nothing
+    else shows, press INTENSITY "-" once or twice to spread the beam, then raise exposure again.
+  success: The live camera image is shown with a central beam and visible rings or discrete spots around it, with
+    no 'Camera saturated' or 'CCD BURN' alert.
+  hold_s: 2.0
+  max_actions: 20
+  verify: true
+  critical: true
+  record:
+  - Exposure
+  - Description of pattern (rings or spots)
+- id: t1r1_diff_focus
+  title: Sharpen the diffraction pattern
+  instruction: 'If the rings or spots look blurred or the central spot has a halo, adjust the diffraction focus
+    with FOCUS [F] "+" or "-" in the Control panel: press once, check whether the central spot gets sharper, and
+    continue in the better direction in single steps. Keep the live image on screen. If the pattern is already sharp,
+    leave FOCUS unchanged.'
+  success: The live camera image shows a sharp central spot with rings or spots around it and no saturation or CCD
+    BURN alert.
+  hold_s: 2.0
+  max_actions: 14
+  verify: true
+  critical: false
+  record: []
+- id: t1r1_measure_radii
+  title: Read the pattern radii
+  instruction: 'Zoom into the live camera image (use the scale bar and the FFT/ring positions) and estimate the
+    radius of each visible ring or spot ring from the central beam in image pixels or scale units. Compute ratios
+    relative to the innermost one and compare them to 1 : 1.155 : 1.633 : 1.915. Report the values. Keep the live
+    image on screen at the end.'
+  success: The live camera image with the diffraction pattern is still shown, with no saturation or CCD BURN alert.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Camera length
+  - Ring or spot radii
+  - Radius ratios
+  - Pattern type
+- id: t1r1_session_report
+  title: Verify with the session report
+  instruction: Click the "?" button in the top-right corner, then click "Report" in the menu bar. Read Goals, Peak
+    specimen dose, CCD burn and Vacuum OK. Zoom on the report if the text is small.
+  success: A "Session report" window is visible and shows CCD burn 0 and Vacuum OK true.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Goals
+  - Peak specimen dose
+  - CCD burn
+  - Vacuum OK

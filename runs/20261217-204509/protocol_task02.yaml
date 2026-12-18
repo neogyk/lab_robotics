@@ -1,0 +1,99 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 2: Measure the Au lattice parameter from HRTEM fringes and FFT'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: 'Obtain lattice fringes of the Au nanoparticle (Scherzer defocus about -60 nm, spatially coherent illumination),
+  then estimate the lattice spacing d from the camera image scale bar and from the FFT spot positions. Compute the
+  Au lattice parameter a = d(111)·√3 (expected about 0.408 nm). Verification: the lab tracker shows "Lab complete"
+  with defocus in the window, and the live image and FFT are on screen for the measurement.
+
+
+  [[ ## task_constraints ./ ## ]]
+
+  Placeholder'
+constraints:
+- Do not touch apertures, the stage, FILAMENT, HT or GUN controls.
+- 'Do not change magnification: measure with the scale bar at the current magnification unless the fringes are not
+  resolved.'
+- Keep the beam spread and the exposure moderate so that the CCD is not saturated and the specimen dose stays low.
+steps:
+- id: t2_setup_ui
+  title: Bring up the operator UI
+  instruction: Open the Control panel (F7) and the Control PC window (F8), then expand "Instrument controls" in
+    the PC window so the TEMTWIN Control lab tracker and readouts are visible.
+  success: The Control panel lists knob rows with -/+ buttons, and the TEMTWIN Control screen shows the lab tracker
+    and a readout block including Magnification and Defocus.
+  hold_s: 0.0
+  max_actions: 10
+  verify: true
+  critical: true
+  record:
+  - Magnification
+  - Defocus
+  - Intensity (C2)
+  - Acquisition
+  - Beam current
+  - Dose rate
+- id: t2_scherzer_focus
+  title: Objective lens to Scherzer defocus
+  instruction: With "Instrument controls" expanded, set the objective defocus to about -60 nm (window -80 to -40
+    nm) using the FOCUS [F] "-" button in the Control panel (scroll the panel to the FOCUS row). Press once to learn
+    the step size, then press the remaining number of times. Read Defocus back on the TEMTWIN Control readouts.
+    Hold the goal for 2 s.
+  success: The Defocus readout is between -80 nm and -40 nm, and the lab tracker shows "Step 2 of 2" or "Lab complete".
+  hold_s: 3.0
+  max_actions: 14
+  verify: true
+  critical: true
+  record:
+  - Defocus
+- id: t2_spread_coherence
+  title: Spread the illumination for coherence
+  instruction: In the Control panel scroll up to the INTENSITY [I] row and lower the value with "-" in small steps
+    (about 3 clicks, then check the tracker, repeat). Stop when the tracker shows "Lab complete". Do not change
+    FOCUS. If the image gets dim, lengthen EXPOSURE [E] with "+" to 2-4 s.
+  success: The TEMTWIN Control lab tracker shows "Lab complete" and the Defocus readout is still between -80 and
+    -40 nm.
+  hold_s: 2.0
+  max_actions: 16
+  verify: true
+  critical: true
+  record:
+  - Intensity (C2)
+  - Defocus
+  - Acquisition
+- id: t2_measure_fringes
+  title: Inspect image and FFT and measure the spacing
+  instruction: 'Click "Instrument controls" in the PC window once to COLLAPSE it so the live camera image with its
+    scale bar (left) and the FFT (right) are shown. Zoom on the image. Measure the fringe period: estimate the length
+    of the scale bar in pixels and the distance covering several fringes, then d = (fringes'' span / number of periods)
+    in nm. Also locate the FFT spots: estimate the spot distance from the FFT centre relative to the FFT size and
+    compute d from the camera pixel size / field of view if shown. Compute a = d·√3 (for {111}) or a = 2d (for {200})
+    and state which reflection you assumed. If no fringes or spots are visible, describe what you see. Finish with
+    step_done while the camera image and FFT are on screen.'
+  success: The Control PC window shows the live camera image with its scale bar and the FFT, i.e. "Instrument controls"
+    is collapsed.
+  hold_s: 0.0
+  max_actions: 16
+  verify: true
+  critical: false
+  record:
+  - Scale bar length
+  - Fringe spacing d (nm)
+  - FFT spot description
+  - Estimated lattice parameter a (nm)
+- id: t2_session_report
+  title: Verify with the session report
+  instruction: Click the "?" button in the top-right corner, then click "Report" in the menu bar. Read Goals, Peak
+    specimen dose, Filament wear, CCD burn and Vacuum OK and report them. Zoom if the text is small.
+  success: A "Session report" window is visible showing the goals checked, CCD burn 0 and Vacuum OK true.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Goals
+  - Peak specimen dose
+  - Filament wear
+  - CCD burn
+  - Vacuum OK

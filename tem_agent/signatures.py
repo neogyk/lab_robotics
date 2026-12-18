@@ -81,7 +81,8 @@ class VerifyStep(dspy.Signature):
     """You are an independent, skeptical QA inspector for a TEM operating protocol. Judge ONLY from the
     screenshot(s): do the visible instrument indicators satisfy the step's success criteria right now?
     Quote the exact on-screen text/values you rely on. If something required is not visible or not legible,
-    the step is NOT verified."""
+    the step is NOT verified. Judge only the success criteria: values the operator had to report are checked
+    separately by the harness, so do not reject a step for missing notes or descriptions."""
 
     step: str = dspy.InputField()
     success_criteria: str = dspy.InputField()
@@ -117,6 +118,9 @@ class PlannedStep(BaseModel):
     hold_s: float = Field(default=0.0, description="seconds to wait before verification (settling / held goals)")
     critical: bool = Field(default=False, description="abort the rest of the plan if this step fails")
     verify: bool = Field(default=True, description="false only for purely informational steps (e.g. 'describe ...')")
+    record: list[str] = Field(default_factory=list,
+                              description="readout names the operator must report in `readouts` during the step "
+                                          "(e.g. ['Magnification', 'Defocus']); checked by the harness, not on screen")
 
 
 class ConstraintWaiver(BaseModel):
@@ -131,6 +135,19 @@ class PlanTask(dspy.Signature):
     task-specific constraints, and ordered steps. The operator executes it ONLY by looking at screenshots and using
     the mouse and keyboard; an independent verifier checks every step from a screenshot.
 
+    Freedom of means: you are NOT limited to particular tools. Use ANY control, window, panel, mode, key, button,
+    aperture, detector or readout the instrument UI offers, whether or not the UI guide or the example protocols
+    mention it. The examples show the format only; the UI guide is a manual, not a whitelist. Choose whatever best
+    accomplishes the user's goal. (Only the safety constraints below still need the supervisor's permission.)
+
+    Observe before planning: if you do not yet know which controls the instrument offers for this task (for
+    example, a mode, aperture or readout not described in the UI guide, or not visible on the current screenshot),
+    do not guess. Fill `survey_request` and leave `steps` empty: the operator will then explore the UI WITHOUT
+    changing any setting (open windows, expand panels, scroll the knob rows, hover, zoom) and report every control
+    and readout it finds. You get the findings in `instrument_survey` and plan again. Request a survey only when it
+    adds information that `instrument_survey` does not already contain; leave `survey_request` empty when you
+    can plan now.
+
     How to write the protocol:
     - Start from the state the instrument is in NOW (current screenshot, session history): skip set-up that is
       already done, but include a set-up step if the windows/readouts the later steps rely on are not visible.
@@ -142,6 +159,17 @@ class PlanTask(dspy.Signature):
       read back. No pixel coordinates.
     - Each `success` must be observable on screen: readout names with target values and an acceptable window,
       labels, indicators or tracker messages. Never require hidden program state.
+    - ONE screenshot must be able to show the whole `success`. Windows have states that exclude each other (for
+      example, the "Instrument controls" readouts are visible only when expanded, the live camera image only when
+      collapsed). Never combine things from different states in one criterion: split them into two steps, or put the
+      values in `record` and keep `success` to the state the step ends in.
+    - Values the operator must READ AND REPORT (starting readouts, camera length, peak dose, ...) go in `record`,
+      not in `success`. The harness checks that the operator reported them in `readouts` during the step. The
+      verifier only judges `success` on the final screenshot and never sees the operator's notes, so `success` must
+      not mention "the operator's recorded readouts / description".
+    - Do not assume the twin produces a phenomenon you have not seen in it (e.g. diffraction rings for this
+      specimen). Where that is uncertain, put the observable mode change in `success` (LED lit, mode readout), and
+      the description of what appears in `record`.
     - Set hold_s for goals that must be held (the twin checks some goals over time), max_actions realistic (6-20),
       critical=true for steps later steps depend on, verify=false only for purely descriptive steps.
     - `task_constraints`: extra constraints specific to this task (what must not be touched or changed), in the
@@ -170,6 +198,8 @@ class PlanTask(dspy.Signature):
     session_history: str = dspy.InputField(desc="earlier tasks in this session, their outcomes and last readouts")
     previous_attempts: str = dspy.InputField(desc="failed earlier attempts at THIS task (protocol, step outcomes, "
                                                   "verifier issues, last actions), or '(first attempt)'")
+    instrument_survey: str = dspy.InputField(desc="what earlier read-only surveys of the instrument UI found "
+                                                  "(windows, controls, modes, readouts), or '(no survey yet)'")
     screenshot: dspy.Image = dspy.InputField(desc="the current screen")
 
     reply: str = dspy.OutputField(desc="message to the user: protocol summary (or what was changed in a "
@@ -180,4 +210,8 @@ class PlanTask(dspy.Signature):
     constraint_waivers: list[ConstraintWaiver] = dspy.OutputField(
         desc="instrument constraints this protocol needs to break, each needing the supervisor's permission; "
              "usually empty")
-    steps: list[PlannedStep] = dspy.OutputField(desc="the protocol steps; empty list if no plan")
+    steps: list[PlannedStep] = dspy.OutputField(desc="the protocol steps; empty list if no plan or if you request "
+                                                     "a survey first")
+    survey_request: str = dspy.OutputField(desc="what the operator should look for in a read-only survey before "
+                                                "you plan (which windows to open, which panels to scroll, which "
+                                                "controls/modes/readouts to find); empty if you can plan now")

@@ -12,6 +12,7 @@ planner as references for format and level of detail.
     python run_agent.py --protocol protocols/03_au_hrtem.yaml       # run a fixed (example) protocol first
     python run_agent.py --model opus --planner-model opus --verifier-model sonnet
     python run_agent.py --task "..." --refine-rounds 3                # up to 3 refined reruns if it fails
+    python run_agent.py --refine-from runs/<ts>/run_task02.json      # refine a failed task from an earlier session
 
 Constraints (instruments/*.yaml + the protocol's own) are never broken silently: the planner or the operator asks
 the supervisor (Allow / Deny in the console, or y/n in the terminal); an allowed waiver holds for that task only.
@@ -35,7 +36,8 @@ import dspy
 from tem_agent import ClaudeCLILM, Protocol, TEMOperatorAgent, TEMTwinEnv, find_claude_cli, write_report
 from tem_agent.live import EventBus, LiveConsole
 from tem_agent.protocol import Instrument, load_examples
-from tem_agent.session import TaskPlanner, failure_digest, start_terminal_reader, summarize, task_session
+from tem_agent.session import (TaskPlanner, failure_digest, load_failed_run, start_terminal_reader, summarize,
+                               task_session)
 
 HERE = Path(__file__).resolve().parent
 
@@ -53,9 +55,15 @@ def main(argv=None) -> int:
     ap.add_argument("--examples", default=str(HERE / "protocols"),
                     help="folder of example protocols shown to the planner (format reference)")
     ap.add_argument("--no-examples", action="store_true", help="plan without example protocols")
+    ap.add_argument("--no-survey", action="store_true",
+                    help="skip the full read-only survey of the instrument UI before the first plan (the planner "
+                         "can still request targeted surveys)")
     ap.add_argument("--refine-rounds", type=int, default=2, metavar="N",
                     help="if a task fails, refine its protocol and rerun it up to N times (0 = no reruns; "
                          "also applies to a failed --protocol run)")
+    ap.add_argument("--refine-from", default=None, metavar="RUN_JSON",
+                    help="a failed run from an earlier session (runs/<ts>/run_taskNN.json): the planner analyses "
+                         "why it failed and writes a refined protocol, rerun up to --refine-rounds times")
     ap.add_argument("--url", default=None, help="override the twin URL (e.g. another lab: ...#01-illumination)")
     ap.add_argument("--model", default="sonnet", help="operator model for `claude --model` (sonnet, opus, ...)")
     ap.add_argument("--verifier-model", default=None, help="verifier model (default: same as --model)")
@@ -83,7 +91,12 @@ def main(argv=None) -> int:
 
     can_ask = not args.no_ui or sys.stdin.isatty()   # is there a human who can answer / give tasks?
     linger = not args.no_linger and can_ask
-    if not protocol and not args.task and not linger:
+    refine_from = None
+    if args.refine_from:
+        if args.refine_rounds < 1:
+            ap.error("--refine-from needs --refine-rounds >= 1")
+        refine_from = load_failed_run(args.refine_from, instrument)
+    if not protocol and not args.task and not refine_from and not linger:
         ap.error("nothing to do: give --task or --protocol (or run interactively without --no-linger)")
 
     cli = args.claude_cli or find_claude_cli()
@@ -104,6 +117,9 @@ def main(argv=None) -> int:
     lms = list({id(lm): lm for lm in (operator_lm, verifier_lm, planner_lm)}.values())
     bus = EventBus()
     bus.can_answer = can_ask
+    if refine_from:   # first job: the refinement of the stored failure
+        bus.tasks.put(("task", refine_from[0], {"rounds": args.refine_rounds, "first_round": 1,
+                                                "prior_attempts": refine_from[1]}))
     for t in args.task:
         bus.tasks.put(("task", t, {}))
     console = None
@@ -162,7 +178,7 @@ def main(argv=None) -> int:
             examples = "(no examples)" if args.no_examples else load_examples(args.examples)
             if linger and console is not None:
                 print(f"\nThe microscope stays open. Give the agent tasks at {console.url}")
-            task_results = task_session(agent, TaskPlanner(examples), planner_lm, instrument, bus, run_dir, history,
+            task_results = task_session(agent, TaskPlanner(examples, auto_survey=not args.no_survey), planner_lm, instrument, bus, run_dir, history,
                                         cost_fn=totals, exit_when_idle=not linger,
                                         refine_rounds=max(0, args.refine_rounds), pending=pending)
     except KeyboardInterrupt:

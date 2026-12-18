@@ -1,0 +1,101 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 2: Observe the effect of defocus on Au lattice fringe visibility and spacing'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: 'Using only the FOCUS control, set several defocus values (Scherzer about -60 nm, strong underfocus,
+  slight overfocus). At each value, read the Defocus on TEMTWIN Control and then inspect the live camera image and
+  FFT to describe how fringe contrast and apparent spacing change. Verification: the Defocus readout is within the
+  target window at each stage, and the camera image with its FFT is visible for each observation.'
+constraints:
+- Change only FOCUS [F]; do not touch INTENSITY, MAG, apertures, stage or EXPOSURE in this task.
+- 'Do not assume fringes are visible at every defocus: report what is actually seen in the camera image and FFT.'
+- Keep the beam as it is; do not converge it on the specimen.
+steps:
+- id: t2_setup_ui
+  title: Bring up the operator UI
+  instruction: Press F7 to open the Control panel and F8 to open the Control PC window. Click "Instrument controls"
+    in the PC window to expand the TEMTWIN Control readouts.
+  success: The Control panel shows knob rows with -/+ buttons, and the TEMTWIN Control screen shows the lab tracker
+    and a readout block including Magnification and Defocus.
+  hold_s: 0.0
+  max_actions: 10
+  verify: true
+  critical: true
+  record: []
+- id: t2_start_state
+  title: Record the starting state
+  instruction: 'Read and record the starting readouts from TEMTWIN Control: Magnification, Defocus, Intensity (C2),
+    Acquisition, Beam current, Dose rate. Then click "Instrument controls" once to COLLAPSE it so the live camera
+    image and FFT are shown. Describe the image: are Au particle edges or lattice fringes visible, and what does
+    the FFT show? End with the camera image on screen.'
+  success: The PC window shows the live camera image with its scale bar and the FFT, i.e. "Instrument controls"
+    is collapsed.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Magnification
+  - Defocus
+  - Intensity (C2)
+  - Acquisition
+  - Beam current
+  - Dose rate
+- id: t2_focus_scherzer
+  title: Set Scherzer defocus (about -60 nm) and observe
+  instruction: In the Control panel scroll down to the FOCUS [F] row. Press "-" once to learn the step size, then
+    continue with "-" in small batches until the FOCUS value is about -60 nm (window -80 to -40 nm). Read the FOCUS
+    value in the Control panel row. Then look at the camera image and FFT (PC window collapsed) and describe fringe
+    visibility, contrast and apparent spacing, and any FFT spots.
+  success: The FOCUS row of the Control panel shows a value between -80 nm and -40 nm, and the PC window shows the
+    camera image and FFT (collapsed).
+  hold_s: 3.0
+  max_actions: 16
+  verify: true
+  critical: true
+  record:
+  - Defocus
+  - Fringe visibility description
+  - Fringe spacing description
+- id: t2_focus_under
+  title: Strong underfocus (about -150 nm) and observe
+  instruction: Press FOCUS [F] "-" in the Control panel in small batches until the value is about -150 nm (window
+    -180 to -120 nm), reading the value back after each batch. Then look at the camera image and FFT and describe
+    how fringe contrast and apparent spacing differ from Scherzer focus.
+  success: The FOCUS row of the Control panel shows a value between -180 nm and -120 nm, and the PC window shows
+    the camera image and FFT.
+  hold_s: 3.0
+  max_actions: 16
+  verify: true
+  critical: false
+  record:
+  - Defocus
+  - Fringe visibility description
+  - Fringe spacing description
+- id: t2_focus_over
+  title: Slight overfocus (about +30 nm) and observe
+  instruction: Press FOCUS [F] "+" in the Control panel in batches, reading the value back, until it is about +30
+    nm (window +10 to +50 nm). Then look at the camera image and FFT and describe fringe visibility and apparent
+    spacing, compared with the earlier values.
+  success: The FOCUS row of the Control panel shows a value between +10 nm and +50 nm, and the PC window shows the
+    camera image and FFT.
+  hold_s: 3.0
+  max_actions: 20
+  verify: true
+  critical: false
+  record:
+  - Defocus
+  - Fringe visibility description
+  - Fringe spacing description
+- id: t2_restore_scherzer
+  title: Return to Scherzer focus and read back
+  instruction: Press FOCUS [F] "-" in the Control panel in batches until the value is about -60 nm (window -80 to
+    -40 nm). Then click "Instrument controls" to expand the readouts and read Defocus and the lab tracker.
+  success: The TEMTWIN Control Defocus readout is between -80 nm and -40 nm.
+  hold_s: 2.0
+  max_actions: 16
+  verify: true
+  critical: false
+  record:
+  - Defocus
+  - Lab tracker message

@@ -1,0 +1,936 @@
+{
+  "protocol": "Task 1 (refinement 1/2): Au SAED pattern: bring out rings/spots, read camera length and radii",
+  "passed": false,
+  "steps": [
+    {
+      "id": "t1r1_setup_ui",
+      "title": "Open the Control panel and PC window",
+      "status": "passed",
+      "actions_used": 3,
+      "zooms_used": 0,
+      "readouts": {
+        "Intensity (C2)": "21.20 /m",
+        "HT": "200 kV",
+        "FILAMENT": "1.10",
+        "SPOT": "100 /m",
+        "Mode": "TEM image",
+        "Magnification": "500000 x",
+        "Acquisition": "1.00 s \u00b7 44%",
+        "Defocus": "0 nm",
+        "High tension": "200 kV",
+        "Spot": "100 /m",
+        "Control panel": "visible with -/+ rows (FILAMENT, HT, SPOT, GUN TILT, INTENSITY, etc.)",
+        "PC window": "Control PC and camera (F8), Instrument controls expanded"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "\"Control panel (F7)\" with rows \"FILAMENT [H] - + 1.10\", \"HT [V] - + 200 kV\", \"INTENSITY [I] - + 21.2 /m\". \"Control PC and camera (F8)\" with \"Instrument controls\" expanded showing \"TEMTWIN Control \u00b7 03-au-hrtem\", \"Mode TEM image\", \"Magnification 500000 x\", \"Acquisition 1.00 s \u00b7 44%\".",
+        "issue": "",
+        "readouts": {
+          "Control panel": "visible with -/+ rows (FILAMENT, HT, SPOT, GUN TILT, INTENSITY, etc.)",
+          "PC window": "Control PC and camera (F8), Instrument controls expanded",
+          "Mode": "TEM image",
+          "Magnification": "500000 x",
+          "Acquisition": "1.00 s \u00b7 44%",
+          "Intensity (C2)": "21.20 /m"
+        },
+        "reasoning": "Check that the Control panel (F7) with -/+ rows is visible and that the Control PC window (F8) has Instrument controls expanded with the TEMTWIN Control readouts for magnification, acquisition and mode.",
+        "frame": "frames/0007_t1r1_setup_ui_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 28.5,
+          "frame": "frames/0003_t1r1_setup_ui.png",
+          "observation": "The 3D microscope room is visible. No Control panel or PC window is open yet.",
+          "plan": "Press F7, then F8, then expand Instrument controls.",
+          "action": {
+            "kind": "key",
+            "repeat": 1,
+            "key": "F7",
+            "target": "Control panel toggle",
+            "expect": "Control panel window appears"
+          },
+          "result": "pressed F7 x1",
+          "reasoning": "Nothing is open. Press F7 first to open the Control panel.",
+          "readouts": {},
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 34.0,
+          "frame": "frames/0004_t1r1_setup_ui.png",
+          "observation": "The Control panel is open on the left. The PC window (F8) is not open. The screen shows DIFF off, SA AP off, FFT ON, INTENSITY 21.2 /m.",
+          "plan": "Press F8, then expand Instrument controls and read the values.",
+          "action": {
+            "kind": "key",
+            "repeat": 1,
+            "key": "F8",
+            "target": "Control PC toggle",
+            "expect": "Control PC and camera window appears"
+          },
+          "result": "pressed F8 x1",
+          "reasoning": "F7 worked. Next press F8 to open the Control PC and camera window.",
+          "readouts": {
+            "Intensity (C2)": "21.2 /m"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 39.6,
+          "frame": "frames/0005_t1r1_setup_ui.png",
+          "observation": "Both the Control panel and the Control PC and camera window are open. The PC window is collapsed and shows the live camera image and its FFT. The \"Instrument controls\" line is at the top of the PC window.",
+          "plan": "Click \"Instrument controls\" to expand it, then read Mode, Magnification, Acquisition and Intensity, then step_done.",
+          "action": {
+            "kind": "click",
+            "x": 561,
+            "y": 114,
+            "repeat": 1,
+            "target": "Instrument controls line in PC window",
+            "expect": "PC window expands to show TEMTWIN Control readouts"
+          },
+          "result": "left-clicked (561,114) x1",
+          "reasoning": "The success criteria need the PC window expanded so the TEMTWIN Control readouts are visible. Clicking \"Instrument controls\" will expand it. The Control panel is already visible with its -/+ rows.",
+          "readouts": {
+            "Intensity (C2)": "21.2 /m",
+            "HT": "200 kV",
+            "FILAMENT": "1.10",
+            "SPOT": "100 /m"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 4,
+          "t": 50.1,
+          "frame": "frames/0006_t1r1_setup_ui.png",
+          "observation": "The Control panel with its -/+ rows is open on the left. The Control PC window is expanded and shows the TEMTWIN Control readouts: Mode TEM image, Magnification 500000 x, Acquisition 1.00 s \u00b7 25%, Intensity (C2) 21.20 /m. The last click worked.",
+          "plan": "Mark the step done, then go on to check DIFF mode and the SA aperture.",
+          "action": {
+            "kind": "step_done",
+            "x": 497,
+            "y": 120,
+            "x2": 1297,
+            "y2": 560,
+            "repeat": 1,
+            "target": "Control panel and PC window readouts",
+            "expect": "Step accepted"
+          },
+          "result": "verified",
+          "reasoning": "Both windows are open and the readouts are legible, so the success criteria are met on this screenshot.",
+          "readouts": {
+            "Mode": "TEM image",
+            "Magnification": "500000 x",
+            "Acquisition": "1.00 s \u00b7 25%",
+            "Intensity (C2)": "21.20 /m",
+            "Defocus": "0 nm",
+            "High tension": "200 kV",
+            "Spot": "100 /m"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0008_t1r1_setup_ui_end.png",
+      "duration_s": 34.0,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1r1_check_diff_state",
+      "title": "Confirm DIFF mode and SA aperture",
+      "status": "passed",
+      "actions_used": 2,
+      "zooms_used": 0,
+      "readouts": {
+        "Mode": "Diffraction",
+        "Camera length": "250 mm",
+        "Obj/SA aperture": "off / 100 nm",
+        "Exposure": "1.00 s",
+        "Intensity (C2)": "21.20 /m",
+        "Obj / SA aperture": "off / 100 nm",
+        "DIFF [1]": "ON",
+        "SA AP [3]": "100 nm",
+        "Acquisition": "1.00 s \u00b7 30%"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "TEMTWIN Control: \"Mode Diffraction\", \"Camera length 250 mm\", \"Obj / SA aperture off / 100 nm\". Control panel: \"DIFF [1] ON\", \"SA AP [3] 100 nm\". The DIFF and SA AP LEDs on the left console are lit green.",
+        "issue": "",
+        "readouts": {
+          "Mode": "Diffraction",
+          "Camera length": "250 mm",
+          "Obj / SA aperture": "off / 100 nm",
+          "DIFF [1]": "ON",
+          "SA AP [3]": "100 nm",
+          "Acquisition": "1.00 s \u00b7 30%"
+        },
+        "reasoning": "Check the TEMTWIN Control readouts for Mode and Obj/SA aperture, and cross-check the control panel and the console LEDs.",
+        "frame": "frames/0012_t1r1_check_diff_state_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 62.2,
+          "frame": "frames/0009_t1r1_check_diff_state.png",
+          "observation": "TEMTWIN Control readouts are visible. Mode: TEM image. Obj/SA aperture: off / off. DIFF is off, SA AP is off. Exposure 1.00 s. Camera length is not shown in TEM mode.",
+          "plan": "Click DIFF, verify the mode, then click SA AP, verify, read camera length.",
+          "action": {
+            "kind": "click",
+            "x": 82,
+            "y": 335,
+            "repeat": 1,
+            "target": "DIFF [1] toggle button in Control panel",
+            "expect": "DIFF turns on and Mode changes to a diffraction mode"
+          },
+          "result": "left-clicked (82,335) x1",
+          "reasoning": "DIFF is not on, so click DIFF once (changing one control at a time). Then SA AP afterwards.",
+          "readouts": {
+            "Mode": "TEM image",
+            "Camera length": "not shown (TEM image mode)",
+            "Obj/SA aperture": "off / off",
+            "Exposure": "1.00 s"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 70.3,
+          "frame": "frames/0010_t1r1_check_diff_state.png",
+          "observation": "DIFF is ON, Mode: Diffraction. Camera length 250 mm. Obj/SA aperture: off / off. SA AP button in the Control panel shows \"off\".",
+          "plan": "Click SA AP, then verify the aperture readout shows SA AP 100 nm.",
+          "action": {
+            "kind": "click",
+            "x": 89,
+            "y": 377,
+            "repeat": 1,
+            "target": "SA AP [3] toggle in Control panel",
+            "expect": "SA AP turns on; Obj/SA aperture readout shows SA AP 100 nm"
+          },
+          "result": "left-clicked (89,377) x1",
+          "reasoning": "DIFF is on. SA aperture is not inserted, so click SA AP [3] once in the Control panel.",
+          "readouts": {
+            "Mode": "Diffraction",
+            "Camera length": "250 mm",
+            "Obj/SA aperture": "off / off",
+            "Exposure": "1.00 s"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 79.1,
+          "frame": "frames/0011_t1r1_check_diff_state.png",
+          "observation": "The TEMTWIN Control readouts are expanded. Mode shows Diffraction, Camera length 250 mm, Obj/SA aperture \"off / 100 nm\", Acquisition 1.00 s \u00b7 81%. The panel shows DIFF ON and SA AP 100 nm. A \"Camera saturated\" alert is displayed, but that is for later steps.",
+          "plan": "Mark the step done; then lengthen the camera length in the next step.",
+          "action": {
+            "kind": "step_done",
+            "x": 517,
+            "y": 385,
+            "x2": 900,
+            "y2": 545,
+            "repeat": 1,
+            "target": "TEMTWIN Control Mode and Obj/SA aperture readouts",
+            "expect": "Mode Diffraction and SA AP 100 nm are accepted as met"
+          },
+          "result": "verified",
+          "reasoning": "The success criteria are met: Mode is Diffraction and the SA aperture is inserted at 100 nm. All requested readouts are legible. I changed nothing else, so I am done with this step. The saturation alert will be dealt with in the later steps.",
+          "readouts": {
+            "Mode": "Diffraction",
+            "Camera length": "250 mm",
+            "Obj/SA aperture": "off / 100 nm",
+            "Exposure": "1.00 s",
+            "Intensity (C2)": "21.20 /m"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0013_t1r1_check_diff_state_end.png",
+      "duration_s": 31.8,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1r1_camera_length",
+      "title": "Lengthen the camera length",
+      "status": "passed",
+      "actions_used": 3,
+      "zooms_used": 0,
+      "readouts": {
+        "Camera length": "713 mm",
+        "Mode": "Diffraction",
+        "SA aperture": "100 nm",
+        "Intensity (C2)": "21.20 /m",
+        "Defocus": "0 nm",
+        "MAG / CAM L": "713 mm",
+        "PC window Camera length": "713 mm"
+      },
+      "verifier": {
+        "verified": true,
+        "evidence": "\"MAG / CAM L [M] - + 713 mm\" in the Control panel; the PC window also shows \"Camera length 713 mm\".",
+        "issue": "",
+        "readouts": {
+          "MAG / CAM L": "713 mm",
+          "PC window Camera length": "713 mm"
+        },
+        "reasoning": "Read the MAG / CAM L row in the Control panel and compare it with the 500 mm threshold.",
+        "frame": "frames/0018_t1r1_camera_length_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 93.5,
+          "frame": "frames/0014_t1r1_camera_length.png",
+          "observation": "The Control panel shows rows from FILAMENT down to C2 AP. The MAG / CAM L row is not visible and needs scrolling. The F8 readouts show Camera length 250 mm, Mode Diffraction, SA aperture 100 nm. A \"Camera saturated\" alert is currently shown.",
+          "plan": "Scroll the Control panel down to the MAG / CAM L row, press \"+\" once to learn the step size, then repeat until the camera length is at least 500 mm (aim for 600-1000 mm), and read it back.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 400,
+            "repeat": 1,
+            "notches": 5,
+            "target": "Control panel rows",
+            "expect": "Panel scrolls down and the MAG / CAM L row becomes visible"
+          },
+          "result": "scrolled +5 notches at (170,400)",
+          "reasoning": "The step needs the MAG / CAM L row, which sits below the visible rows. I will scroll the mouse wheel over the Control panel to reach it. I will not touch INTENSITY, FILAMENT, HT or SPOT.",
+          "readouts": {
+            "Camera length": "250 mm",
+            "Mode": "Diffraction",
+            "SA aperture": "100 nm",
+            "Intensity (C2)": "21.20 /m",
+            "Defocus": "0 nm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 119.4,
+          "frame": "frames/0015_t1r1_camera_length.png",
+          "observation": "The Control panel shows the MAG / CAM L row at 250 mm with \"-\" and \"+\" buttons at (129,155) and (150,155). The camera is saturated, as the alert says, but we are only changing camera length now.",
+          "plan": "Press + once, read the value, then repeat to reach 600-1000 mm.",
+          "action": {
+            "kind": "click",
+            "x": 150,
+            "y": 155,
+            "repeat": 1,
+            "target": "MAG / CAM L + button",
+            "expect": "Camera length increases from 250 mm"
+          },
+          "result": "left-clicked (150,155) x1",
+          "reasoning": "Press \"+\" once to learn the step size.",
+          "readouts": {
+            "Camera length": "250 mm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 127.3,
+          "frame": "frames/0016_t1r1_camera_length.png",
+          "observation": "The Control panel shows MAG / CAM L at 275 mm (was 250 mm), so the earlier click did work (step is 25 mm). The \"+\" button is at about (150,155). A \"Camera saturated\" alert is visible in the PC window.",
+          "plan": "Press \"+\" 10 times, read the value, then press more until at least 600 mm.",
+          "action": {
+            "kind": "click",
+            "x": 150,
+            "y": 155,
+            "repeat": 10,
+            "target": "MAG / CAM L + button",
+            "expect": "Camera length rises by about 250 mm, to roughly 525 mm"
+          },
+          "result": "left-clicked (150,155) x10",
+          "reasoning": "One press raised the camera length from 250 to 275 mm, so the step is 25 mm. Reaching 600 mm or more needs roughly 13 more presses. The constraints say to change one control at a time in small increments. I'll press 10 times and read the value back. The saturation alert is a concern, but it will be handled in the exposure step, and CAM L does not add beam intensity.",
+          "readouts": {
+            "Camera length": "275 mm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 4,
+          "t": 134.9,
+          "frame": "frames/0017_t1r1_camera_length.png",
+          "observation": "The Control panel MAG / CAM L row shows 713 mm. The PC window shows readouts with Camera length 713 mm. A \"Camera saturated\" alert is displayed in the PC window, which is a concern for the CCD, but this step only changes the camera length.",
+          "plan": "Mark the step done, then address the saturation alert in the following step.",
+          "action": {
+            "kind": "step_done",
+            "x": 17,
+            "y": 148,
+            "x2": 215,
+            "y2": 164,
+            "repeat": 1,
+            "target": "MAG / CAM L row",
+            "expect": "Camera length 713 mm is at least 500 mm"
+          },
+          "result": "verified",
+          "reasoning": "The success criterion requires camera length of at least 500 mm, and 713 mm is shown on the MAG / CAM L row. The step is satisfied. The saturation alert will be handled in the next step (raising exposure/collapsing the beam), but I should note it. Finishing this step now is appropriate.",
+          "readouts": {
+            "Camera length": "713 mm"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0019_t1r1_camera_length_end.png",
+      "duration_s": 52.7,
+      "note": "",
+      "asks": []
+    },
+    {
+      "id": "t1r1_raise_exposure",
+      "title": "Collapse to the live image and bring out the faint pattern",
+      "status": "failed",
+      "actions_used": 20,
+      "zooms_used": 1,
+      "readouts": {
+        "Exposure": "not visible",
+        "Camera length": "713 mm",
+        "Intensity (C2)": "21.20 /m",
+        "Mode": "Diffraction",
+        "Alert": "Camera saturated",
+        "Description of pattern": "central spot only, no rings or spots visible yet",
+        "Intensity": "20.8 /m",
+        "DIFF": "ON",
+        "SA AP": "100 nm"
+      },
+      "verifier": {
+        "verified": false,
+        "evidence": "\"Acquiring \u00b7 1.95 s \u00b7 auto contrast\". The image shows a large white central disc on a noisy grey background. No rings or discrete spots are visible around it, and no 'Camera saturated' or 'CCD BURN' text appears.",
+        "issue": "The live image is shown with a central beam and no saturation or burn alert, but no rings or discrete spots are visible around the central spot. The central spot looks bright and blown out, and the surrounding area shows only a diffuse halo and noise. Press INTENSITY \"-\" once or twice more to spread the beam, then raise EXPOSURE \"+\" one step at a time until faint rings or spots appear. Stop if a saturation or burn alert shows.",
+        "readouts": {
+          "live_image": "shown, with a bright central spot and noisy grey background",
+          "rings_or_spots": "none visible",
+          "alerts": "none visible",
+          "intensity": "20.8 /m",
+          "status_bar": "Acquiring \u00b7 1.95 s \u00b7 auto contrast"
+        },
+        "reasoning": "Check the live camera image for a central beam with visible rings or discrete spots, and confirm no saturation or burn alert is shown.",
+        "frame": "frames/0041_t1r1_raise_exposure_verify.png"
+      },
+      "verifier_attempts": 1,
+      "log": [
+        {
+          "n": 1,
+          "t": 146.0,
+          "frame": "frames/0020_t1r1_raise_exposure.png",
+          "observation": "The Instrument controls panel is expanded, showing readouts: Mode Diffraction, camera length 713 mm, Exposure 1.00 s, Intensity (C2) 21.20 /m. A red \"Camera saturated: reduce exposure or spread beam\" alert is visible. The live camera image is not shown because the panel is expanded.",
+          "plan": "Collapse Instrument controls, check the live image, then lower exposure or intensity to clear the saturation. After that, raise exposure one step at a time until faint rings or spots appear.",
+          "action": {
+            "kind": "click",
+            "x": 533,
+            "y": 114,
+            "repeat": 1,
+            "target": "Instrument controls toggle line in the Control PC and camera window",
+            "expect": "The readouts collapse and the live camera image and FFT are shown."
+          },
+          "result": "left-clicked (533,114) x1",
+          "reasoning": "The step begins by collapsing \"Instrument controls\" so the live image and FFT are shown. That is a single click on the \"Instrument controls\" line. The saturation alert is already present, so after collapsing I will check the live image and lower exposure or spread the beam as needed. I will not raise INTENSITY above its present value.",
+          "readouts": {
+            "Exposure": "1.00 s",
+            "Camera length": "713 mm",
+            "Intensity (C2)": "21.20 /m",
+            "Mode": "Diffraction",
+            "Alert": "Camera saturated",
+            "Description of pattern": "not yet visible"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 2,
+          "t": 155.2,
+          "frame": "frames/0021_t1r1_raise_exposure.png",
+          "observation": "The live camera image is shown with a bright central spot that looks saturated-white. There is no visible ring or spot pattern. Exposure is 1.00 s. No alert is visible.",
+          "plan": "Press EXPOSURE + once, check the image, and repeat. If the central spot stays saturated with nothing else visible, press INTENSITY - to spread the beam.",
+          "action": {
+            "kind": "click",
+            "x": 133,
+            "y": 239,
+            "repeat": 1,
+            "target": "EXPOSURE + button in Control panel",
+            "expect": "Exposure value rises by one step and the image gets brighter"
+          },
+          "result": "left-clicked (133,239) x1",
+          "reasoning": "The collapse worked. The central spot is large and bright, so the beam may be too intense. The instruction says to raise exposure one step at a time, so I'll press EXPOSURE \"+\" once and look at the result. The central spot is already very bright, so I'll be careful and watch for alerts.",
+          "readouts": {
+            "Exposure": "1.00 s",
+            "Camera length": "713 mm",
+            "Description of pattern": "no rings or spots visible yet, only a bright central spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 3,
+          "t": 161.0,
+          "frame": "frames/0022_t1r1_raise_exposure.png",
+          "observation": "Live camera image shows a large saturated-looking bright central spot on a grey background with a tilted square (specimen/aperture edge). Exposure is 1.25 s after one \"+\" press. No rings or spots visible yet, and no alert visible.",
+          "plan": "Press EXPOSURE + one step at a time, checking the image and alerts after each; if the central spot stays saturated with nothing else, lower INTENSITY.",
+          "action": {
+            "kind": "click",
+            "x": 133,
+            "y": 239,
+            "repeat": 1,
+            "target": "EXPOSURE + button in Control panel",
+            "expect": "Exposure rises one more step; faint rings/spots may start to appear"
+          },
+          "result": "left-clicked (133,239) x1",
+          "reasoning": "One step was applied. The central spot is already very bright with no pattern visible. Continue raising exposure one step at a time as instructed, checking for alerts. Press + once more.",
+          "readouts": {
+            "Exposure": "1.25 s",
+            "Camera length": "713 mm",
+            "Description of pattern": "no rings or spots visible yet, only central bright spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 4,
+          "t": 167.0,
+          "frame": "frames/0023_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large bright central spot on a grey, square-shaped specimen background. Exposure is 1.56 s. There are no rings or spots visible around the central spot, and no saturation or CCD BURN alert is shown. The image is still marked \"Acquiring\".",
+          "plan": "Press EXPOSURE + one more step and check for rings or spots. If the central spot is saturated and nothing else shows, press INTENSITY \"-\" to spread the beam.",
+          "action": {
+            "kind": "click",
+            "x": 133,
+            "y": 239,
+            "repeat": 1,
+            "target": "EXPOSURE + button in Control panel",
+            "expect": "Exposure rises one more step; faint rings or spots may start to appear"
+          },
+          "result": "left-clicked (133,239) x1",
+          "reasoning": "The exposure has gone up two steps and no pattern is visible yet. The central spot is large and bright. The instruction allows about 3 steps and then 3 more, so I will press EXPOSURE \"+\" once more and check the image.",
+          "readouts": {
+            "Exposure": "1.56 s",
+            "Description of pattern": "none visible yet, only a central bright spot",
+            "Camera length": "713 mm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 5,
+          "t": 173.2,
+          "frame": "frames/0024_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large saturated-looking bright central spot on a grey background (a tilted square-ish bright region). Exposure reads 1.95 s. No rings or spots are visible around the central beam. No \"Camera saturated\" or \"CCD BURN\" alert is visible.",
+          "plan": "Scroll the Control panel up to reach INTENSITY, press \"-\" once, check the image, then raise exposure again if needed.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 250,
+            "repeat": 1,
+            "notches": -10,
+            "target": "Control panel rows",
+            "expect": "Panel scrolls up to show FILAMENT, HT, SPOT, INTENSITY rows"
+          },
+          "result": "scrolled -10 notches at (170,250)",
+          "reasoning": "Three exposure steps did not reveal rings. The central spot is very bright and broad, so the beam is likely too intense or not spread enough. The instructions say to press INTENSITY \"-\" once or twice to spread the beam if the central spot is saturated and nothing else shows. INTENSITY is not in the visible Control panel rows; it is scrolled above. Scroll up over the panel to reach INTENSITY.",
+          "readouts": {
+            "Exposure": "1.95 s",
+            "Description of pattern": "none visible yet, only central bright spot",
+            "Camera length": "713 mm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 6,
+          "t": 180.4,
+          "frame": "frames/0025_t1r1_raise_exposure.png",
+          "observation": "The Control panel is scrolled to the top (FILAMENT, HT, SPOT, INTENSITY rows). The live image shows a large bright central spot, with no rings visible. INTENSITY is 21.2 /m. DIFF is ON and SA AP is 100 nm. No saturation or CCD BURN alert is visible.",
+          "plan": "Press INTENSITY \"-\" once and check the image. Then scroll down and raise EXPOSURE a step at a time until faint rings or spots appear.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "The central spot becomes smaller or more spread and the intensity value drops slightly."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "The central spot is bright and saturated-looking, and nothing else shows. The instructions say to press INTENSITY \"-\" once to spread the beam, which is allowed because the constraints only forbid increasing it. I scrolled up to reach the INTENSITY row, so I will click its \"-\" button at (106,215) once and then read the result back.",
+          "readouts": {
+            "Intensity": "21.2 /m",
+            "Exposure": "raised 3 steps (value not visible)",
+            "Description of pattern": "central spot only, no rings or spots yet"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 7,
+          "t": 187.1,
+          "frame": "frames/0026_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large saturated-looking bright central spot on a gray specimen background. No rings or spots are visible. INTENSITY is now 21.1 /m after one \"-\" click. No alert is visible. The Control panel is scrolled to the top.",
+          "plan": "Press INTENSITY \"-\" once more, check the image, then scroll down to adjust EXPOSURE if needed.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops slightly and the central spot becomes smaller or more spread."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "The central spot is still large and bright, with no rings. I'll press INTENSITY \"-\" one more time to spread the beam, then check the image.",
+          "readouts": {
+            "Intensity": "21.1 /m",
+            "Exposure": "not legible",
+            "Description of pattern": "no rings or spots visible yet, only a bright central spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 8,
+          "t": 192.8,
+          "frame": "frames/0027_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large bright central spot on a grey square background. No rings or spots are visible around it. The Intensity value reads 21.1 /m after two \"-\" presses. No saturation or CCD BURN alert is visible. The camera image seems to still be acquiring.",
+          "plan": "Press INTENSITY \"-\" once more, check the image, then raise EXPOSURE after scrolling the panel back down if needed.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops a little and the central spot shrinks or spreads, possibly revealing faint rings."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "The central spot is still large and saturated, and nothing else shows. Intensity has been lowered twice (the tooltip reads 21.1 /m). The image may not have refreshed yet, because it is still acquiring. I will lower INTENSITY one more step to spread the beam, which is allowed since only decreases are permitted.",
+          "readouts": {
+            "Intensity": "21.1 /m",
+            "Description of pattern": "only central spot, no rings or spots yet",
+            "Exposure": "raised 3 steps (value not visible)"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 9,
+          "t": 199.0,
+          "frame": "frames/0028_t1r1_raise_exposure.png",
+          "observation": "The live image shows a large saturated-looking bright central spot (about 135 px across) on a grey noisy background. No rings or spots are visible. Intensity is now 21.0 /m, and the image is still acquiring. No alert is visible. The Exposure value is not visible because the panel is scrolled up.",
+          "plan": "Scroll the panel down to the EXPOSURE row, read the value, then raise it one step at a time while watching for rings or spots and for alerts.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 250,
+            "repeat": 1,
+            "notches": 10,
+            "target": "Control panel rows",
+            "expect": "Panel scrolls down to show the MAG, EXPOSURE and FOCUS rows"
+          },
+          "result": "scrolled +10 notches at (170,250)",
+          "reasoning": "Three INTENSITY \"-\" presses have not revealed any pattern, so I should change approach. The central spot is still bright and large. I will scroll the panel down to read EXPOSURE and the other rows, then adjust exposure.",
+          "readouts": {
+            "Intensity": "21.0 /m",
+            "Description of pattern": "no rings or spots visible yet, only a bright central spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 10,
+          "t": 206.4,
+          "frame": "frames/0029_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large saturated-looking bright central spot on a grey square background. No rings or spots are visible around it. Exposure reads 1.95 s. No alert is visible. The panel is scrolled to show MAG/CAM L (713 mm), EXPOSURE and FOCUS.",
+          "plan": "Lower exposure by one step and check the image. If a pattern is still missing, scroll up and lower INTENSITY once more, then raise exposure again.",
+          "action": {
+            "kind": "click",
+            "x": 112,
+            "y": 239,
+            "repeat": 1,
+            "target": "EXPOSURE - button in Control panel",
+            "expect": "Exposure value drops one step and the central spot becomes less saturated."
+          },
+          "result": "left-clicked (112,239) x1",
+          "reasoning": "Intensity has been lowered three times, but the central spot is still large and bright and no rings are visible. The instruction allows raising exposure in small steps, but the spot is saturated, so raising it further risks a CCD burn. The better move is to lower exposure by one step, which also keeps the CCD safe. After that I can check whether faint structure appears. Lowering INTENSITY further is allowed too, but that needs scrolling the panel. Exposure \"-\" is on screen, so I'll use it first.",
+          "readouts": {
+            "Exposure": "1.95 s",
+            "Camera length": "713 mm",
+            "Description of pattern": "no rings or spots visible yet, only a saturated central spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 11,
+          "t": 213.8,
+          "frame": "frames/0030_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large saturated-looking central bright spot on a grey noisy background (a tilted square specimen-like shape). Exposure is 1.56 s. No rings or spots are visible yet, and no alert is shown. Intensity was lowered three times, exposure was lowered once.",
+          "plan": "Raise exposure by one step, check for rings or alerts, and lower intensity further if the spot remains saturated.",
+          "action": {
+            "kind": "click",
+            "x": 133,
+            "y": 239,
+            "repeat": 1,
+            "target": "EXPOSURE + button in Control panel",
+            "expect": "Exposure rises one step; faint rings or spots may appear around the central spot"
+          },
+          "result": "left-clicked (133,239) x1",
+          "reasoning": "The central spot is still large and bright, but there is no saturation alert. The background is noisy and shows no rings. Raising exposure one step may bring out faint rings; the spot is a spread beam disc. The safest course is to raise exposure one small step and look again.",
+          "readouts": {
+            "Exposure": "1.56 s",
+            "Description of pattern": "no rings or spots visible yet, only a central bright disc",
+            "Camera length": "713 mm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 12,
+          "t": 226.9,
+          "frame": "frames/0031_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large saturated-looking central spot on a grey, noisy background. Exposure is 1.95 s. No rings or discrete spots are visible. There is no saturation or CCD BURN alert text. The central spot is bright white and may be saturated.",
+          "plan": "Zoom into the camera image to look for faint rings. If none are visible, lower INTENSITY once more, then adjust EXPOSURE one step at a time.",
+          "action": {
+            "kind": "zoom",
+            "x": 487,
+            "y": 147,
+            "x2": 1131,
+            "y2": 641,
+            "repeat": 1,
+            "target": "live camera image",
+            "expect": "A magnified view shows whether faint rings or spots exist around the central spot."
+          },
+          "result": "zoom view attached",
+          "reasoning": "The central spot is still big and white, and nothing else shows. The instructions say to lower INTENSITY to spread the beam if the central spot is saturated, and that has already been done three times. The constraints also forbid raising INTENSITY, and I only need to keep or spread the beam. Exposure was raised one step after being lowered one step, so it now sits at 1.95 s. I will raise EXPOSURE one more step and look at the image again. The alternative is to lower INTENSITY once more, but I want to see the effect of exposure first. There is a risk of saturation, but no alert is shown.\n\nI will zoom in on the image to check for faint rings before changing anything.",
+          "readouts": {
+            "Exposure": "1.95 s",
+            "Camera length": "713 mm",
+            "Description of pattern": "no rings or spots visible yet, only a bright central spot"
+          },
+          "zoom_frame": "frames/0031_zoom_487_147_1131_641.png"
+        },
+        {
+          "n": 13,
+          "t": 233.7,
+          "frame": "frames/0032_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a bright saturated central spot, with a diffuse halo on a grey background (specimen shape visible). No rings or spots are visible. Exposure is 1.95 s. No saturation/CCD BURN alert is visible. Intensity was lowered 3 times earlier.",
+          "plan": "Scroll the panel up, press INTENSITY \"-\" once, scroll down again, and check the image for rings. Repeat if needed.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 250,
+            "repeat": 1,
+            "notches": -10,
+            "target": "Control panel rows",
+            "expect": "Panel scrolls up to show the INTENSITY row"
+          },
+          "result": "scrolled -10 notches at (170,250)",
+          "reasoning": "The central spot is still large and bright, and no rings are visible. The beam needs to spread more, so INTENSITY should be lowered further. This is allowed, since the protocol says only keep or spread the beam. The panel is currently scrolled down, so I first have to scroll up to reach the INTENSITY row.",
+          "readouts": {
+            "Exposure": "1.95 s",
+            "Description of pattern": "no rings or spots visible yet; only saturated central spot with halo",
+            "Camera length": "713 mm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 14,
+          "t": 256.2,
+          "frame": "frames/0033_t1r1_raise_exposure.png",
+          "observation": "The Control panel is scrolled to the top and shows INTENSITY at 21.0 /m. The live camera image shows a saturated central bright spot on a grey square background, with no visible rings or spots. No saturation or CCD BURN alert is visible. The exposure row is not visible at the moment.",
+          "plan": "Press INTENSITY \"-\" once more, look at the image, then scroll down and adjust EXPOSURE by one step if needed.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops slightly and the central spot shrinks, possibly revealing faint rings or spots."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "I have already lowered INTENSITY three times. The central spot is still large and bright, and the pattern is not visible. Lowering INTENSITY once more is allowed (it only spreads the beam) and is what the instruction suggests when the central spot is saturated. After that I will check the image.",
+          "readouts": {
+            "Intensity": "21.0 /m",
+            "Description of pattern": "no rings or spots visible yet, only a saturated central spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 15,
+          "t": 262.2,
+          "frame": "frames/0034_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a bright saturated-looking central spot on a grey noisy background. The INTENSITY value is 21.0 /m after the last \"-\" click. No rings or spots are visible around the central spot. No alert is visible. The panel is scrolled up, so the EXPOSURE row is not shown.",
+          "plan": "Press INTENSITY \"-\" once more and check the image. Then scroll the panel down and adjust EXPOSURE by one step if needed. Report the exposure value and the pattern description.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops slightly and the central spot changes size, possibly revealing faint rings or spots."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "The central spot is still large and bright, with no rings visible. The instruction says to press INTENSITY \"-\" once or twice when the central spot is saturated, then raise exposure again. I have already lowered intensity several times. I will lower it once more to spread the beam and check the result. The constraints allow lowering intensity, but not raising it.",
+          "readouts": {
+            "Intensity": "21.0 /m",
+            "Description of pattern": "no rings or spots visible yet, only a central spot"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 16,
+          "t": 268.8,
+          "frame": "frames/0035_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a bright saturated-looking central spot with a noisy gray background. No rings or discrete spots are visible. Intensity is 20.9 /m after several decrements. No alert is visible. The image is still acquiring.",
+          "plan": "Scroll the panel down to the EXPOSURE row, raise exposure one step, and check for rings or spots.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 250,
+            "repeat": 1,
+            "notches": 10,
+            "target": "Control panel rows",
+            "expect": "Panel scrolls down to show the MAG, EXPOSURE and FOCUS rows"
+          },
+          "result": "scrolled +10 notches at (170,250)",
+          "reasoning": "The central spot is now smaller, but the background is noisy and no rings are visible. Intensity is already reduced. Exposure needs to be raised one step at a time. The panel is scrolled up, so I need to scroll down to reach EXPOSURE. First, scroll the panel down.",
+          "readouts": {
+            "Intensity": "20.9 /m",
+            "Description of pattern": "central spot only, no rings or spots visible yet",
+            "DIFF": "ON",
+            "SA AP": "100 nm"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 17,
+          "t": 276.8,
+          "frame": "frames/0036_t1r1_raise_exposure.png",
+          "observation": "Live camera image shows a large saturated-looking bright central spot with a noisy gray background; no rings or spots are visible. Exposure is 1.95 s, MAG/CAM L 713 mm, focus diff +0 mm. No alert is visible. The image is still \"Acquiring\".",
+          "plan": "Scroll the panel up, lower INTENSITY one more step, scroll back, then check the image for rings.",
+          "action": {
+            "kind": "scroll",
+            "x": 170,
+            "y": 250,
+            "repeat": 1,
+            "notches": -10,
+            "target": "Control panel rows",
+            "expect": "Panel scrolls up to show the INTENSITY row"
+          },
+          "result": "scrolled -10 notches at (170,250)",
+          "reasoning": "The intensity was lowered several times, but the central spot is still big and bright. No rings are visible. The spot is wide, so the beam is probably still too intense or the focus is off. INTENSITY may not be raised, but it can be lowered further. Lower exposure is the safer option, but the pattern is faint, so the central spot needs to be smaller. Scroll up to the INTENSITY row and press \"-\" once more.",
+          "readouts": {
+            "Exposure": "1.95 s",
+            "Camera length": "713 mm",
+            "Description of pattern": "central spot only, no rings or spots visible yet"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 18,
+          "t": 284.7,
+          "frame": "frames/0037_t1r1_raise_exposure.png",
+          "observation": "The Control panel is scrolled to the top, showing INTENSITY 20.9 /m. The live camera image shows a bright saturated central spot on a grainy background, with no visible rings or spots. The panel shows DIFF ON and SA AP 100 nm. No saturation or CCD BURN alert is visible.",
+          "plan": "Press INTENSITY \"-\" once, check the image, then scroll down to adjust EXPOSURE if needed.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops slightly and the central spot becomes smaller or more spread, possibly revealing faint rings."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "The central spot is large and saturated, and no rings show. Intensity must not be increased, but it can be lowered. Each INTENSITY \"-\" press is one small step. I'll press it once more to spread the beam, then check the live image.",
+          "readouts": {
+            "Intensity": "20.9 /m",
+            "Exposure": "not visible",
+            "Description of pattern": "central saturated spot only, no rings or spots visible"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 19,
+          "t": 290.4,
+          "frame": "frames/0038_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a bright saturated-looking central spot at about (810,470) with a diffuse halo and noise. No clear rings or spots are visible. Intensity is 20.9 /m. The Control panel is scrolled to the top, showing the INTENSITY row.",
+          "plan": "Press INTENSITY \"-\" once more, then scroll down to raise EXPOSURE one step at a time until faint rings appear.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops slightly and the central spot shrinks, possibly revealing faint rings."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "The central spot is still large and bright. The last INTENSITY \"-\" click took the value to 20.9 /m. I should reduce intensity one more step and check. I am not allowed to raise it above its present value, and lowering is fine.",
+          "readouts": {
+            "Intensity": "20.9 /m",
+            "Description of pattern": "central spot only, no rings or spots visible yet"
+          },
+          "zoom_frame": null
+        },
+        {
+          "n": 20,
+          "t": 296.1,
+          "frame": "frames/0039_t1r1_raise_exposure.png",
+          "observation": "The live camera image shows a large saturated central spot with a diffuse halo and noisy background. No rings or discrete spots are visible. Intensity is 20.8 /m. No alert is visible. The panel is scrolled to the top.",
+          "plan": "Lower INTENSITY one more step, check the image, then raise exposure one step at a time until faint rings or spots show.",
+          "action": {
+            "kind": "click",
+            "x": 106,
+            "y": 215,
+            "repeat": 1,
+            "target": "INTENSITY - button in Control panel",
+            "expect": "Intensity drops slightly and the central spot shrinks or spreads, possibly revealing faint rings."
+          },
+          "result": "left-clicked (106,215) x1",
+          "reasoning": "Intensity has been lowered several times, but the central spot is still large and saturated. Pressing INTENSITY \"-\" is allowed because it only spreads the beam. I'll press it once more and then check.",
+          "readouts": {
+            "Intensity": "20.8 /m",
+            "Description of pattern": "central spot only, no rings or spots visible yet",
+            "Exposure": "not visible"
+          },
+          "zoom_frame": null
+        }
+      ],
+      "final_frame": "frames/0042_t1r1_raise_exposure_end.png",
+      "duration_s": 186.2,
+      "note": "action budget exhausted",
+      "asks": []
+    },
+    {
+      "id": "t1r1_diff_focus",
+      "title": "Sharpen the diffraction pattern",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped after a critical failure",
+      "asks": []
+    },
+    {
+      "id": "t1r1_measure_radii",
+      "title": "Read the pattern radii",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped after a critical failure",
+      "asks": []
+    },
+    {
+      "id": "t1r1_session_report",
+      "title": "Verify with the session report",
+      "status": "skipped",
+      "actions_used": 0,
+      "zooms_used": 0,
+      "readouts": {},
+      "verifier": {},
+      "verifier_attempts": 0,
+      "log": [],
+      "final_frame": null,
+      "duration_s": 0.0,
+      "note": "skipped after a critical failure",
+      "asks": []
+    }
+  ],
+  "report_markdown": "# Run Report: Task 1 (refinement 1/2), Au SAED pattern\n\n## Summary\n- **Result: FAIL.** Step 4 (`t1r1_raise_exposure`) failed after its 20-action budget was used up. Steps 5\u20137 were skipped after the critical failure.\n- No rings or spots were visible, so the objective was not met. No radii were measured and no camera-length-calibrated ring ratios could be compared with the Au fcc ratios (1 : 1.155 : 1.633 : 1.915).\n- Last recorded settings: DIFF mode on, SA aperture 100 nm, camera length 713 mm, INTENSITY about 20.8 /m (started at 21.20 /m), HT 200 kV, FILAMENT 1.10, SPOT 100 /m. Final EXPOSURE is not known (see below).\n- The Session report (CCD burn 0, Vacuum OK) was never obtained.\n\n## Step-by-step results\n1. **t1r1_setup_ui: passed (3 actions).** The Control panel (F7) and PC window (F8) were opened and Instrument controls expanded. Initial state: TEM image mode, 500000x, acquisition 1.00 s, HT 200 kV, FILAMENT 1.10, INTENSITY 21.2 /m.\n2. **t1r1_check_diff_state: passed (2 actions).** DIFF [1] ON and SA AP [3] 100 nm were confirmed, with both LEDs lit. The PC window showed Mode Diffraction, camera length 250 mm and Obj/SA aperture off / 100 nm.\n3. **t1r1_camera_length: passed (3 actions).** Camera length was raised from 250 mm to 713 mm. MAG / CAM L and the PC window both read 713 mm.\n4. **t1r1_raise_exposure: failed (20/20 actions).**\n   - Actions taken: EXPOSURE + \u00d73, then INTENSITY \u2212 \u00d73, EXPOSURE \u2212 \u00d71, EXPOSURE + \u00d71, a zoom on the live image, and INTENSITY \u2212 \u00d75 in total over the later actions. Net INTENSITY change was about 21.2 \u2192 20.8 /m, as read back.\n   - Verifier: the image showed a large, bright central disc on a noisy grey background. No rings or discrete spots were visible, and no \"Camera saturated\" or \"CCD BURN\" text appeared. The verifier advised pressing INTENSITY \"\u2212\" once or twice more and raising EXPOSURE one step at a time.\n   - Issue: the readouts list \"Alert: Camera saturated\", but the verifier saw no saturation text. This is inconsistent, and an alert may have been present at some point.\n   - Issue: the EXPOSURE readout was \"not visible\", so the final exposure value was not confirmed.\n   - The action budget was spent partly on scrolling the Control panel between the EXPOSURE and INTENSITY rows.\n5. **t1r1_diff_focus: skipped.**\n6. **t1r1_measure_radii: skipped.** No ring or spot radii were recorded.\n7. **t1r1_session_report: skipped.** CCD burn and vacuum state were not verified.\n\n## Instrument state & safety\n- **Source/HT:** FILAMENT 1.10, HT 200 kV and SPOT 100 /m were read at setup. No action touched them, GUN TILT/SHIFT, the stage or the SA aperture.\n- **Beam intensity:** INTENSITY was only reduced, never raised above its starting value, as the constraints require.\n- **Dose:** Final INTENSITY is about 20.8 /m. The beam was not described as converged, but the bright central spot indicates a strong direct beam on the camera.\n- **CCD:** No CCD BURN text was seen by the verifier. The \"Camera saturated\" readout conflicts with that, so the CCD state is uncertain. The central disc was described as bright and blown out.\n- **Vacuum and filament wear:** Not reported in the records. CCD burn count and Vacuum OK were not checked because the session report was skipped.\n- The mode left was Diffraction, with the SA aperture in place.\n\n## Observations and recommendations\n- The central beam is too intense for the faint rings to show. The verifier's recommendation was to spread the beam further with INTENSITY \"\u2212\" while raising EXPOSURE one step at a time. This would need to stay within the rule of not raising INTENSITY above its starting value.\n- Reading back EXPOSURE after each change would resolve the \"not visible\" readout. Open the PC window's acquisition line or keep EXPOSURE in view.\n- To save actions, avoid repeated scrolling by keeping the INTENSITY and EXPOSURE rows visible together, or by using keyboard shortcuts if allowed.\n- Check the alert state by hand to settle whether \"Camera saturated\" was real. If it was, lower the intensity before any further exposure increase.\n- Consider a different SA aperture, a larger area, or a longer camera length only with the supervisor's permission via ask_user, if the pattern stays too faint.\n- Retry steps 4\u20137 in the next refinement. Verify the session report (CCD burn 0, Vacuum OK) at the end.",
+  "run_dir": "/home/leonid/Schreibtisch/MaterialScience/Microscopy/AgentMicroscope/runs/20261217-184637",
+  "duration_s": 304.7,
+  "lm_calls": 38,
+  "cost_usd": 0.8802443999999997
+}

@@ -1,0 +1,59 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 2: Re-examine image and FFT and report the Au fringe spacing'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: Determine the Au lattice fringe spacing from the live camera image and its FFT at 500 kx (scale bar 2
+  nm, pixel size 0.040 nm). Use a longer exposure to improve the signal-to-noise ratio. Verify that the camera image
+  and FFT are shown and that the exposure was changed. Report d as 1/|g| from FFT spots, or report that no fringes
+  are resolved.
+constraints:
+- 'Do not change FOCUS, INTENSITY, MAG, stage, apertures or any source/HT setting: only EXPOSURE may be changed.'
+- Do not raise EXPOSURE above about 4 s, to keep the specimen dose low.
+- 'Report honestly: if no FFT spots or fringes are visible, say so rather than inventing a spacing.'
+steps:
+- id: t2_inspect_now
+  title: Inspect current image and FFT
+  instruction: Close the Session report window with its x if it is in the way. Keep the Control PC and camera (F8)
+    window collapsed so the live image (left) and FFT (right) are visible. Zoom on both panels. Describe whether
+    periodic fringes are visible in the image and whether discrete spots or rings are visible in the FFT away from
+    the center.
+  success: The Control PC and camera (F8) window shows the live camera image with its 2 nm scale bar and the FFT
+    panel.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: true
+  record:
+  - Fringes visible in image (yes/no)
+  - FFT spots visible (yes/no)
+  - Scale bar length
+- id: t2_longer_exposure
+  title: Lengthen the exposure
+  instruction: In the Control panel (F7) scroll down to the EXPOSURE [E] row. Press "+" once to learn the step size,
+    then continue until the exposure is about 2-4 s. Do not touch other rows. Wait for a new acquisition to finish
+    and read the camera status line above the image.
+  success: The camera window status line shows an acquisition time between 2 s and 4 s (e.g. "Acquiring · 2.00 s")
+    and the live image and FFT are still visible.
+  hold_s: 4.0
+  max_actions: 12
+  verify: true
+  critical: false
+  record:
+  - Exposure
+- id: t2_measure_spacing
+  title: Measure the fringe spacing
+  instruction: Zoom on the FFT and the image after the longer exposure. If discrete FFT spots appear, estimate their
+    distance from the center in pixels. The FFT frame spans 1/pixel size, so d = (image width in pixels x 0.040
+    nm) / (spot radius in pixels). Alternatively measure the fringe period in the image against the 2 nm scale bar.
+    Compare with Au {111} 0.235 nm and {200} 0.204 nm. If no spots or fringes are visible, say so explicitly. Finish
+    with the camera image and FFT on screen.
+  success: The camera image with its scale bar and the FFT are visible in the Control PC and camera window.
+  hold_s: 0.0
+  max_actions: 10
+  verify: true
+  critical: false
+  record:
+  - Measured fringe spacing d (nm) or 'none resolved'
+  - Method used
+  - FFT appearance
+  - Closest Au reflection

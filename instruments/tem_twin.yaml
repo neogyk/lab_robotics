@@ -29,6 +29,8 @@ ui_guide: |
     expands the TEMTWIN Control screen: the lab tracker ("Step k of N" + the current goal in orange, or
     "Lab complete" in green) and readouts (Magnification, Defocus, Intensity (C2), Acquisition, Beam current,
     Dose rate, Peak dose, ...). Collapsed, the window shows the live camera image (left) and its FFT (right).
+    The two states exclude each other: you never see the readouts and the camera image at the same time, and each
+    click on "Instrument controls" flips the state. Read the values in one state, then switch once.
   - The "?" button at the very top-right corner (or F1) toggles a help overlay with a menu bar
     (Specimen & labs F9, Panel F7, Camera F8, Report, ...). Its "Report" button opens a "Session report" window
     listing "Goals: x / N" with [x] check boxes, peak dose, filament wear, CCD burn and vacuum status.

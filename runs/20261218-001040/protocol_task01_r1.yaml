@@ -1,0 +1,79 @@
+# Protocol written by the planning agent for a user task.
+# Re-run it with:  python run_agent.py --protocol <this file>
+name: 'Task 1 (refinement 1/2): Fit the whole Au nanoparticle in view and measure its shape'
+url: https://cab-ucf.github.io/tem/#03-au-hrtem
+objective: With the focus and illumination already set (Defocus -60 nm, beam spread), bring the entire Au nanoparticle
+  outline inside the camera frame by lowering the magnification, or by centring it with IMAGE SHIFT. Then describe
+  the particle shape (facets, number of edges, approximate angles, aspect ratio) and estimate its length and width
+  from the 2 nm scale bar. Verification is a screenshot with the full outline visible, followed by the session report.
+constraints:
+- 'Do not change FOCUS, INTENSITY, EXPOSURE, apertures, STAGE or tilt: the imaging conditions are already set.'
+- Change only MAG / CAM L (or IMAGE SHIFT as a fallback), in single small steps, and read the value back after each
+  action.
+- Do not increase beam intensity; keep the specimen dose low and do not leave the beam idle on the particle longer
+  than needed.
+steps:
+- id: t1r1_close_report
+  title: Close the Session report and show the MAG row
+  instruction: Close the Session report window with the x in its title bar. Make sure the Control panel (F7) is
+    scrolled so the MAG / CAM L [M] row is visible, and the F8 window is collapsed so the camera image is shown.
+  success: No Session report window is visible; the Control panel shows the MAG / CAM L [M] row with its value,
+    and the F8 window shows the live camera image with its scale bar.
+  hold_s: 0.0
+  max_actions: 6
+  verify: true
+  critical: false
+  record:
+  - MAG / CAM L
+- id: t1r1_fit_particle
+  title: Lower magnification until the whole particle is in frame
+  instruction: Press the MAG / CAM L [M] "-" button in the Control panel using the click action with repeat=1, wait
+    about 2 s for the next acquisition, and read the value. The previous step went 375.7 kx to 341.5 kx, so continue
+    with single presses (or repeat=2) and wait after each one. If the button seems unresponsive, hover the MAG /
+    CAM L knob and scroll the wheel down by one notch, or press the M key to bind the knob and scroll. If the particle
+    is only slightly clipped, use IMAGE SHIFT [J] "<"/">"/"-"/"+" in small steps to centre it instead. Stop as soon
+    as the whole outline has some background around it. Do not go much lower than needed.
+  success: The camera image (F8 collapsed) shows the whole particle outline inside the frame with background on
+    all sides, and the scale bar is visible. The MAG / CAM L value is lower than 341.5 kx, or the particle has been
+    centred with IMAGE SHIFT.
+  hold_s: 3.0
+  max_actions: 20
+  verify: true
+  critical: true
+  record:
+  - MAG / CAM L
+  - Scale bar
+- id: t1r1_measure_shape
+  title: Describe and measure the particle shape
+  instruction: 'Zoom on the camera image. Describe the outline: faceted or round, number of edges and facets, approximate
+    corner angles (for example about 120 degrees for a hexagon), and the aspect ratio. Using the scale bar length
+    in pixels, estimate the particle''s longest dimension and its perpendicular width in nm. Report the values.
+    Do not change any control in this step.'
+  success: The camera image with the whole particle and its scale bar is still visible on screen.
+  hold_s: 0.0
+  max_actions: 8
+  verify: true
+  critical: false
+  record:
+  - Outline shape
+  - Number of facets
+  - Approximate corner angles
+  - Length (nm)
+  - Width (nm)
+  - Aspect ratio
+  - Scale bar
+  - Magnification
+- id: t1r1_final_report
+  title: Verify with the session report
+  instruction: Click the "Report" button in the top menu bar (or the "?" button then Report). Read Goals, Peak specimen
+    dose, CCD burn and Vacuum OK.
+  success: 'A Session report window is visible showing "Goals: 2 / 2", CCD burn 0.00 and Vacuum OK true.'
+  hold_s: 0.0
+  max_actions: 6
+  verify: true
+  critical: false
+  record:
+  - Goals
+  - Peak specimen dose
+  - CCD burn
+  - Vacuum OK

@@ -574,7 +574,7 @@ const H = {
   plan(ev){
     const p=finishPending("planner");
     const steps=(ev.steps||[]).map(s=>`<li><b>${esc(s.title)}</b>${s.critical?`<span class="crit">critical</span>`:""}<span class="ok" style="font-family:var(--mono);margin-left:6px">≤${esc(s.max_actions)} actions${s.hold_s?` · hold ${esc(s.hold_s)}s`:""}</span>
-        <div class="ok">${esc(s.instruction)}</div><div class="ok"><b>Success when</b> ${esc(s.success)}</div></li>`).join("");
+        <div class="ok">${esc(s.instruction)}</div><div class="ok"><b>Success when</b> ${esc(s.success)}</div>${(s.record||[]).length?`<div class="ok"><b>Report</b> ${esc(s.record.join(", "))}</div>`:""}</li>`).join("");
     const html=`<div class="msg planner"><div class="meta"><span class="who">Planner</span><span>task ${esc(ev.task)}</span>${ev.round?`<span class="round-tag">REFINEMENT ${esc(ev.round)}/${esc(ev.rounds)}</span>`:""}<span class="ts">${tsOf(ev)}</span></div>
       ${thumb(ev.frame)}
       ${ev.reasoning?`<details class="reason"><summary>reasoning</summary><div class="txt">${esc(ev.reasoning)}</div></details>`:""}
@@ -583,7 +583,7 @@ const H = {
       ${ev.objective&&steps?`<div class="sec"><span class="lbl">Objective</span><span class="txt">${esc(ev.objective)}</span></div>`:""}
       ${(ev.task_constraints||[]).length?`<div class="sec"><span class="lbl">Task constraints</span><span class="txt">${ev.task_constraints.map(esc).join(" · ")}</span></div>`:""}
       ${(ev.waivers||[]).length?`<div class="sec"><span class="lbl" style="color:var(--ver)">Needs your permission</span><span class="txt">${ev.waivers.map(w=>`${esc(w.constraint)} <span style="color:var(--muted)">(${esc(w.reason)})</span>`).join("; ")}</span></div>`:""}
-      ${steps?`<ol class="planlist">${steps}</ol>`:`<div class="sec" style="color:var(--muted)">No steps planned: reply below to continue.</div>`}
+      ${steps?`<ol class="planlist">${steps}</ol>`:ev.survey?`<div class="sec"><span class="lbl">Read-only survey</span><span class="txt">The operator explores the controls without changing any setting; then the planner plans again.</span></div>`:`<div class="sec" style="color:var(--muted)">No steps planned: reply below to continue.</div>`}
       <div style="clear:both"></div></div>`;
     if(p){ const d=document.createElement("div"); d.innerHTML=html.trim(); p.node.replaceWith(d.firstChild); scrollEnd("#op-scroll"); } else opAdd(html);
   },
@@ -607,6 +607,9 @@ const H = {
     if(card){ card.querySelector(".ask-form")?.remove(); const r=card.querySelector(".ask-result"); r.hidden=false;
       r.className="ask-result "+(ev.allowed?"ok":"no"); r.textContent=(ev.allowed?"✔ ALLOWED":"✖ DENIED")+(ev.text?" · "+ev.text:""); }
     if(S.asking===ev.id){ S.asking=null; if(S.titleBefore) document.title=S.titleBefore; if(!S.readOnly) setStatus("running","RUNNING"); }
+  },
+  guard(ev){
+    opAdd(`<div class="msg sys">⚠ Repetition guard (${esc(ev.step)}): ${esc(ev.text)}</div>`);
   },
   refine(ev){
     opAdd(`<div class="msg refine"><div class="meta"><span class="who">Refinement</span><span>task ${esc(ev.task)}</span>

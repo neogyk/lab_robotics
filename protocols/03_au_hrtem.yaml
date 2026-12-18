@@ -19,6 +19,7 @@
 #   max_actions      budget of UI actions for the step before it is declared failed
 #   verify           false = informational step, the verifier only checks readouts were captured
 #   critical         true = abort the run if this step fails
+#   record           readouts the operator must report during the step (checked by the harness, not on screen)
 
 name: "Lab 03: Au nanoparticle HRTEM at Scherzer focus"
 url: "https://cab-ucf.github.io/tem/#03-au-hrtem"
@@ -54,7 +55,8 @@ steps:
       Zoom on the camera image if useful. Finish with step_done while the camera image is on screen.
     success: >
       The Control PC window shows the live camera image (with its scale bar) and the FFT, i.e. "Instrument controls"
-      is collapsed, and the operator's description of the specimen is consistent with that image.
+      is collapsed.
+    record: [Magnification, Defocus, Intensity (C2), Acquisition, Beam current, Dose rate]
     hold_s: 0
     max_actions: 8
 
@@ -96,5 +98,6 @@ steps:
     success: >
       A "Session report" window is visible and shows "Goals: 2 / 2" with both goals checked
       (Scherzer focus and Spread for coherence), CCD burn 0 and Vacuum OK true.
+    record: [Goals, Peak specimen dose, Filament wear, CCD burn, Vacuum OK]
     hold_s: 0
     max_actions: 8
