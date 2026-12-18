@@ -5,18 +5,20 @@ Installation:
 
 To run this tool one has to setup the dependencies. I used python
 
-cd Microscopy/AgentMicroscope
+```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m playwright install chromium
+```
 
 The agent is use the LLM as backbone, so there are several means how to run it, either using claude_cli or external LLM/ Ollama. The agentic workflow was tested using claude_cli with opus model.
 
 You need a logged-in Claude Code CLI. The CLI is found via $CLAUDE_CLI, then $PATH, then the usual install locations, including the binary bundled with the VS Code / VSCodium extension. Use --claude-cli /path/to/claude to point at a specific one. This solution consist of loop of agents, so user may define different models for specific agent.
 
 If user wants to validate another model, then change the code in run_agent.py
-
+```
 dspy.LM("anthropic/claude-sonnet-5-5")    # reads ANTHROPIC_API_KEY
 dspy.LM("ollama/qwen2.5vl:7b")            # local server at http://localhost:11434/v1
+```
 
 
 
