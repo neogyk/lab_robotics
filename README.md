@@ -19,11 +19,9 @@ dspy.LM("anthropic/claude-sonnet-5-5")    # reads ANTHROPIC_API_KEY
 dspy.LM("ollama/qwen2.5vl:7b")            # local server at http://localhost:11434/v1
 
 
+## Run:
 
-
-## Run
-
-```bash
+``:`bash
 .venv/bin/python run_agent.py                                   # 
 ```
 
@@ -38,7 +36,6 @@ dspy.LM("ollama/qwen2.5vl:7b")            # local server at http://localhost:114
 `protocols/03_au_hrtem.yaml` was written by Claude when this agent was first built. It is based on the twin's own
 Lab 03 goals ("Scherzer focus (−60 ± 20 nm)", "Spread for coherence (α_s < 0.1 mrad)", Session report
 "Goals: 2 / 2"). It is an example, not an official lab document.
-
 
 
 ### Live console (chat windows)
@@ -62,8 +59,3 @@ running an agent:
 .venv/bin/python -m tem_agent.live                    # sessions browser over ./runs
 .venv/bin/python -m tem_agent.live runs/<timestamp>   # open one run directly
 ```
-
-
-
-
-
