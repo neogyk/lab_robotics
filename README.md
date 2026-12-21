@@ -1,7 +1,9 @@
 # AgentMicroscope: a vision-only DSPy agent operating a TEM digital twin
 
 Author: Leonid Didukh (ledidukh@gmail.com)
-Installation:
+
+
+## Installation:
 
 To run this tool one has to setup the dependencies. I used python
 
