@@ -2,6 +2,8 @@
 
 Author: Leonid Didukh (ledidukh@gmail.com)
 
+### Video demonstration:
+https://www.youtube.com/watch?v=7gWqcXL3UOs
 
 ## Installation:
 
